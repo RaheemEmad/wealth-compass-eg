@@ -10,6 +10,7 @@ import {
   Coins,
   LogOut,
   Receipt,
+  Sparkles,
 } from "lucide-react";
 
 import {
@@ -36,6 +37,7 @@ const items = [
   { title: "Learning", url: "/learning", icon: BookOpen },
   { title: "Reviews", url: "/reviews", icon: CalendarCheck },
   { title: "Milestones", url: "/milestones", icon: Trophy },
+  { title: "Insights", url: "/insights", icon: Sparkles },
 ];
 
 export function AppSidebar() {
