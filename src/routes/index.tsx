@@ -17,11 +17,11 @@ export const Route = createFileRoute("/")({
 });
 
 const CHART_COLORS: Record<AllocationCategory, string> = {
-  emergency: "var(--gain)",
-  usd: "var(--chart-3)",
-  investments: "var(--gold)",
-  gold: "var(--chart-5)",
-  cash: "var(--muted-foreground)",
+  emergency: "oklch(0.74 0.17 155)",
+  usd: "oklch(0.66 0.14 235)",
+  investments: "oklch(0.82 0.15 82)",
+  gold: "oklch(0.7 0.12 300)",
+  cash: "oklch(0.68 0.02 260)",
 };
 
 function Dashboard() {
