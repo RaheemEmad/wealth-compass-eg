@@ -83,6 +83,13 @@ export interface NetWorthPoint {
   value: number;
 }
 
+export interface ExpenseEntry {
+  id: string;
+  date: string;
+  category: string;
+  amount: number;
+}
+
 export interface WealthState {
   profile: Profile;
   allocationRules: AllocationRule;
@@ -92,6 +99,7 @@ export interface WealthState {
   learning: LearningTopic[];
   reviews: ReviewEntry[];
   netWorthHistory: NetWorthPoint[];
+  expenses: ExpenseEntry[];
 }
 
 type Action =
@@ -107,7 +115,9 @@ type Action =
   | { type: "addDecision"; entry: DecisionEntry }
   | { type: "toggleLearning"; id: string }
   | { type: "setLearningNotes"; id: string; notes: string }
-  | { type: "addReview"; entry: ReviewEntry };
+  | { type: "addReview"; entry: ReviewEntry }
+  | { type: "addExpense"; entry: ExpenseEntry }
+  | { type: "removeExpense"; id: string };
 
 const PHASE_1_SPLITS: Record<AllocationCategory, number> = {
   emergency: 60,
@@ -143,6 +153,7 @@ const EMPTY_STATE: WealthState = {
   learning: [],
   reviews: [],
   netWorthHistory: [],
+  expenses: [],
 };
 
 function reducer(state: WealthState, action: Action): WealthState {
@@ -199,6 +210,10 @@ function reducer(state: WealthState, action: Action): WealthState {
       };
     case "addReview":
       return { ...state, reviews: [action.entry, ...state.reviews] };
+    case "addExpense":
+      return { ...state, expenses: [action.entry, ...state.expenses] };
+    case "removeExpense":
+      return { ...state, expenses: state.expenses.filter((e) => e.id !== action.id) };
     default:
       return state;
   }
@@ -242,7 +257,7 @@ export function WealthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         return;
       }
-      const [profileRes, rulesRes, logRes, holdingsRes, decisionsRes, learningRes, reviewsRes, nwRes] =
+      const [profileRes, rulesRes, logRes, holdingsRes, decisionsRes, learningRes, reviewsRes, nwRes, expensesRes] =
         await Promise.all([
           supabase.from("profile").select("*").eq("user_id", uid).maybeSingle(),
           supabase.from("allocation_rules").select("*").eq("user_id", uid).maybeSingle(),
@@ -252,6 +267,7 @@ export function WealthProvider({ children }: { children: ReactNode }) {
           supabase.from("learning_topics").select("*").eq("user_id", uid).order("position", { ascending: true }),
           supabase.from("reviews").select("*").eq("user_id", uid).order("date", { ascending: false }),
           supabase.from("net_worth_history").select("*").eq("user_id", uid).order("date", { ascending: true }),
+          supabase.from("expenses").select("*").eq("user_id", uid).order("date", { ascending: false }),
         ]);
       if (cancelled) return;
 
@@ -322,6 +338,12 @@ export function WealthProvider({ children }: { children: ReactNode }) {
           netWorthHistory: (nwRes.data ?? []).map((r: any) => ({
             date: r.date,
             value: Number(r.value) || 0,
+          })),
+          expenses: (expensesRes.data ?? []).map((r: any) => ({
+            id: r.id,
+            date: r.date,
+            category: r.category,
+            amount: Number(r.amount) || 0,
           })),
         },
       });
@@ -518,6 +540,19 @@ async function persist(
           kind: action.entry.kind,
           answers: action.entry.answers,
         });
+        return;
+      }
+      case "addExpense": {
+        await supabase.from("expenses").insert({
+          user_id: uid,
+          date: action.entry.date,
+          category: action.entry.category,
+          amount: action.entry.amount,
+        });
+        return;
+      }
+      case "removeExpense": {
+        await supabase.from("expenses").delete().eq("id", action.id);
         return;
       }
     }
