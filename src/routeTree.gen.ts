@@ -20,6 +20,7 @@ import { Route as AuthenticatedMilestonesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
 import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
 import { Route as AuthenticatedDecisionsRouteImport } from './routes/_authenticated/decisions'
+import { Route as AuthenticatedBehaviorRouteImport } from './routes/_authenticated/behavior'
 import { Route as AuthenticatedAllocationRouteImport } from './routes/_authenticated/allocation'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -76,6 +77,11 @@ const AuthenticatedDecisionsRoute = AuthenticatedDecisionsRouteImport.update({
   path: '/decisions',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBehaviorRoute = AuthenticatedBehaviorRouteImport.update({
+  id: '/behavior',
+  path: '/behavior',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAllocationRoute = AuthenticatedAllocationRouteImport.update({
   id: '/allocation',
   path: '/allocation',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/allocation': typeof AuthenticatedAllocationRoute
+  '/behavior': typeof AuthenticatedBehaviorRoute
   '/decisions': typeof AuthenticatedDecisionsRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/learning': typeof AuthenticatedLearningRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/allocation': typeof AuthenticatedAllocationRoute
+  '/behavior': typeof AuthenticatedBehaviorRoute
   '/decisions': typeof AuthenticatedDecisionsRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/learning': typeof AuthenticatedLearningRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/allocation': typeof AuthenticatedAllocationRoute
+  '/_authenticated/behavior': typeof AuthenticatedBehaviorRoute
   '/_authenticated/decisions': typeof AuthenticatedDecisionsRoute
   '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/allocation'
+    | '/behavior'
     | '/decisions'
     | '/insights'
     | '/learning'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/allocation'
+    | '/behavior'
     | '/decisions'
     | '/insights'
     | '/learning'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/allocation'
+    | '/_authenticated/behavior'
     | '/_authenticated/decisions'
     | '/_authenticated/insights'
     | '/_authenticated/learning'
@@ -251,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDecisionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/behavior': {
+      id: '/_authenticated/behavior'
+      path: '/behavior'
+      fullPath: '/behavior'
+      preLoaderRoute: typeof AuthenticatedBehaviorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/allocation': {
       id: '/_authenticated/allocation'
       path: '/allocation'
@@ -263,6 +282,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAllocationRoute: typeof AuthenticatedAllocationRoute
+  AuthenticatedBehaviorRoute: typeof AuthenticatedBehaviorRoute
   AuthenticatedDecisionsRoute: typeof AuthenticatedDecisionsRoute
   AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
@@ -275,6 +295,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAllocationRoute: AuthenticatedAllocationRoute,
+  AuthenticatedBehaviorRoute: AuthenticatedBehaviorRoute,
   AuthenticatedDecisionsRoute: AuthenticatedDecisionsRoute,
   AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,

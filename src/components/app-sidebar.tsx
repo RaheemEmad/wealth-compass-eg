@@ -11,6 +11,7 @@ import {
   LogOut,
   Receipt,
   Sparkles,
+  Brain,
 } from "lucide-react";
 
 import {
@@ -37,6 +38,7 @@ const items = [
   { title: "Learning", url: "/learning", icon: BookOpen },
   { title: "Reviews", url: "/reviews", icon: CalendarCheck },
   { title: "Milestones", url: "/milestones", icon: Trophy },
+  { title: "Behaviour", url: "/behavior", icon: Brain },
   { title: "Insights", url: "/insights", icon: Sparkles },
 ];
 
