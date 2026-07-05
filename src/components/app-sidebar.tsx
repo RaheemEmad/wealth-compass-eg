@@ -9,6 +9,7 @@ import {
   Trophy,
   Coins,
   LogOut,
+  Receipt,
 } from "lucide-react";
 
 import {
@@ -30,6 +31,7 @@ const items = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Allocation", url: "/allocation", icon: PieChart },
   { title: "Portfolio", url: "/portfolio", icon: Wallet },
+  { title: "Spending", url: "/spending", icon: Receipt },
   { title: "Decisions", url: "/decisions", icon: ClipboardCheck },
   { title: "Learning", url: "/learning", icon: BookOpen },
   { title: "Reviews", url: "/reviews", icon: CalendarCheck },
