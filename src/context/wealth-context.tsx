@@ -407,12 +407,19 @@ async function persist(
         return;
       }
       case "updateHolding": {
-        const patch: Record<string, unknown> = {};
-        if (action.patch.name !== undefined) patch.name = action.patch.name;
-        if (action.patch.type !== undefined) patch.type = action.patch.type;
-        if (action.patch.amountInvested !== undefined) patch.amount_invested = action.patch.amountInvested;
-        if (action.patch.currentValue !== undefined) patch.current_value = action.patch.currentValue;
-        await supabase.from("holdings").update(patch).eq("id", action.id);
+        await supabase
+          .from("holdings")
+          .update({
+            ...(action.patch.name !== undefined && { name: action.patch.name }),
+            ...(action.patch.type !== undefined && { type: action.patch.type }),
+            ...(action.patch.amountInvested !== undefined && {
+              amount_invested: action.patch.amountInvested,
+            }),
+            ...(action.patch.currentValue !== undefined && {
+              current_value: action.patch.currentValue,
+            }),
+          })
+          .eq("id", action.id);
         return;
       }
       case "removeHolding": {
