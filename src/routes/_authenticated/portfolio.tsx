@@ -11,7 +11,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -45,11 +46,13 @@ export const Route = createFileRoute("/_authenticated/portfolio")({
 const TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
 
 function PortfolioPage() {
-  const { state, dispatch, derived } = useWealth();
+  const { state, dispatch, derived, marketRates, refreshMarket, refreshing } = useWealth();
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState<HoldingType>("egyptian_stock");
   const [newInvested, setNewInvested] = useState<number>(0);
   const [newValue, setNewValue] = useState<number>(0);
+  const [newTicker, setNewTicker] = useState("");
+  const [newQuantity, setNewQuantity] = useState<number>(0);
 
   const total = derived.portfolioValue || 1;
   const stockCount = state.holdings.filter((h) => h.type === "egyptian_stock").length;
@@ -80,11 +83,32 @@ function PortfolioPage() {
         type: newType,
         amountInvested: newInvested,
         currentValue: newValue || newInvested,
+        ticker: newTicker.trim() || null,
+        quantity: newQuantity || null,
       },
     });
     setNewName("");
     setNewInvested(0);
     setNewValue(0);
+    setNewTicker("");
+    setNewQuantity(0);
+  }
+
+  async function onRefresh() {
+    try {
+      const res = await refreshMarket();
+      if (!res) return;
+      const ok = res.updates.filter((u) => u.ok).length;
+      const failed = res.updates.filter((u) => !u.ok);
+      if (ok === 0 && failed.length === 0) {
+        toast.info("Add a ticker + quantity to a holding to auto-price it.");
+      } else {
+        toast.success(`Refreshed ${ok} holding${ok === 1 ? "" : "s"} · USD ${res.rates.usdEgp.toFixed(2)} EGP · Gold ${res.rates.goldEgpPerGram.toFixed(0)} EGP/g`);
+      }
+      for (const f of failed) toast.error(`${f.name}: ${f.message ?? "failed"}`);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Refresh failed");
+    }
   }
 
   return (
@@ -93,6 +117,26 @@ function PortfolioPage() {
         title="Portfolio"
         description="Concentration is risk. Diversification is the free lunch."
       />
+
+      <div className="flex flex-wrap items-center gap-3 px-6 pt-2 md:px-8">
+        <Button size="sm" variant="outline" onClick={onRefresh} disabled={refreshing}>
+          <RefreshCw className={`mr-1 h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          {refreshing ? "Refreshing…" : "Refresh prices"}
+        </Button>
+        {marketRates && (
+          <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+            <span>
+              USD/EGP <span className="tabular text-foreground">{marketRates.usdEgp.toFixed(2)}</span>
+            </span>
+            <span>
+              Gold <span className="tabular text-foreground">{marketRates.goldEgpPerGram.toFixed(0)}</span> EGP/g
+            </span>
+            <span className="opacity-70">
+              as of {new Date(marketRates.updatedAt).toLocaleTimeString()}
+            </span>
+          </div>
+        )}
+      </div>
 
       <div className="grid gap-6 px-6 py-6 md:grid-cols-3 md:px-8">
         <div className="rounded-xl border border-border/60 bg-card p-6 md:col-span-2">
@@ -167,6 +211,8 @@ function PortfolioPage() {
                 <tr>
                   <th className="px-5 py-3 text-left">Name</th>
                   <th className="px-3 py-3 text-left">Type</th>
+                  <th className="px-3 py-3 text-left">Ticker</th>
+                  <th className="px-3 py-3 text-right">Qty</th>
                   <th className="px-3 py-3 text-right">Invested</th>
                   <th className="px-3 py-3 text-right">Current</th>
                   <th className="px-3 py-3 text-right">Gain/Loss</th>
@@ -185,6 +231,39 @@ function PortfolioPage() {
                       <td className="px-5 py-3 font-medium">{h.name}</td>
                       <td className="px-3 py-3 text-muted-foreground">
                         {HOLDING_TYPE_LABEL[h.type]}
+                      </td>
+                      <td className="px-3 py-3">
+                        {h.type === "usd" || h.type === "gold" || h.type === "cash" ? (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        ) : (
+                          <Input
+                            className="h-8 w-24 text-xs uppercase"
+                            placeholder="AAPL"
+                            value={h.ticker ?? ""}
+                            onChange={(e) =>
+                              dispatch({
+                                type: "updateHolding",
+                                id: h.id,
+                                patch: { ticker: e.target.value.trim() || null },
+                              })
+                            }
+                          />
+                        )}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular">
+                        <Input
+                          className="ml-auto h-8 w-20 text-right tabular"
+                          type="number"
+                          placeholder={h.type === "gold" ? "grams" : h.type === "usd" ? "USD" : "shares"}
+                          value={h.quantity ?? ""}
+                          onChange={(e) =>
+                            dispatch({
+                              type: "updateHolding",
+                              id: h.id,
+                              patch: { quantity: e.target.value === "" ? null : Number(e.target.value) || 0 },
+                            })
+                          }
+                        />
                       </td>
                       <td className="px-3 py-3 text-right tabular">
                         <Input
@@ -279,6 +358,30 @@ function PortfolioPage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="w-32">
+              <label className="text-xs uppercase tracking-widest text-muted-foreground">
+                Ticker
+              </label>
+              <Input
+                className="mt-1 uppercase"
+                placeholder={newType === "egyptian_stock" ? "COMI.CA" : "AAPL"}
+                value={newTicker}
+                onChange={(e) => setNewTicker(e.target.value)}
+                disabled={newType === "usd" || newType === "gold" || newType === "cash"}
+              />
+            </div>
+            <div className="w-28">
+              <label className="text-xs uppercase tracking-widest text-muted-foreground">
+                Qty
+              </label>
+              <Input
+                className="mt-1 tabular"
+                type="number"
+                placeholder={newType === "gold" ? "grams" : newType === "usd" ? "USD" : "shares"}
+                value={newQuantity || ""}
+                onChange={(e) => setNewQuantity(Number(e.target.value) || 0)}
+              />
             </div>
             <div className="w-32">
               <label className="text-xs uppercase tracking-widest text-muted-foreground">
