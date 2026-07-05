@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedMilestonesRouteImport } from './routes/_authenticated/milestones'
+import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
 import { Route as AuthenticatedBehaviorRouteImport } from './routes/_authenticated/behavior'
 import { Route as AuthenticatedAllocationRouteImport } from './routes/_authenticated/allocation'
 
@@ -41,6 +42,11 @@ const AuthenticatedMilestonesRoute = AuthenticatedMilestonesRouteImport.update({
   path: '/milestones',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBehaviorRoute = AuthenticatedBehaviorRouteImport.update({
   id: '/behavior',
   path: '/behavior',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/allocation': typeof AuthenticatedAllocationRoute
   '/behavior': typeof AuthenticatedBehaviorRoute
+  '/hub': typeof AuthenticatedHubRoute
   '/milestones': typeof AuthenticatedMilestonesRoute
 }
 export interface FileRoutesByTo {
@@ -65,6 +72,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/allocation': typeof AuthenticatedAllocationRoute
   '/behavior': typeof AuthenticatedBehaviorRoute
+  '/hub': typeof AuthenticatedHubRoute
   '/milestones': typeof AuthenticatedMilestonesRoute
   '/': typeof AuthenticatedIndexRoute
 }
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/allocation': typeof AuthenticatedAllocationRoute
   '/_authenticated/behavior': typeof AuthenticatedBehaviorRoute
+  '/_authenticated/hub': typeof AuthenticatedHubRoute
   '/_authenticated/milestones': typeof AuthenticatedMilestonesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/allocation'
     | '/behavior'
+    | '/hub'
     | '/milestones'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/allocation'
     | '/behavior'
+    | '/hub'
     | '/milestones'
     | '/'
   id:
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/allocation'
     | '/_authenticated/behavior'
+    | '/_authenticated/hub'
     | '/_authenticated/milestones'
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
@@ -149,6 +161,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMilestonesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/hub': {
+      id: '/_authenticated/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof AuthenticatedHubRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/behavior': {
       id: '/_authenticated/behavior'
       path: '/behavior'
@@ -169,6 +188,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAllocationRoute: typeof AuthenticatedAllocationRoute
   AuthenticatedBehaviorRoute: typeof AuthenticatedBehaviorRoute
+  AuthenticatedHubRoute: typeof AuthenticatedHubRoute
   AuthenticatedMilestonesRoute: typeof AuthenticatedMilestonesRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
@@ -176,6 +196,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAllocationRoute: AuthenticatedAllocationRoute,
   AuthenticatedBehaviorRoute: AuthenticatedBehaviorRoute,
+  AuthenticatedHubRoute: AuthenticatedHubRoute,
   AuthenticatedMilestonesRoute: AuthenticatedMilestonesRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
