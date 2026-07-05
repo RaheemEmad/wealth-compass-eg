@@ -48,7 +48,7 @@ const YEARLY_Q = [
   "Any life changes that shift my risk tolerance?",
 ];
 
-function ReviewsPage() {
+export function ReviewsPage() {
   const { state, derived } = useWealth();
   const chart = state.netWorthHistory.map((p) => ({
     date: formatDate(p.date).replace(/,.*$/, ""),

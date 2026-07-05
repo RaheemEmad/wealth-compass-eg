@@ -81,7 +81,7 @@ const SELL_QUESTIONS: Question[] = [
   { id: "s4", text: "Are you rebalancing back to target weights?" },
 ];
 
-function DecisionsPage() {
+export function DecisionsPage() {
   return (
     <div className="pb-16">
       <PageHeader

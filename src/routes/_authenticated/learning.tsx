@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/learning")({
   component: LearningPage,
 });
 
-function LearningPage() {
+export function LearningPage() {
   const { state, dispatch } = useWealth();
   const done = state.learning.filter((t) => t.complete).length;
   const pct = Math.round((done / state.learning.length) * 100);
