@@ -12,7 +12,7 @@ import {
 import { formatEGP, formatPct } from "@/lib/format";
 import { computeHealthScore } from "@/lib/health-score";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   component: Dashboard,
 });
 

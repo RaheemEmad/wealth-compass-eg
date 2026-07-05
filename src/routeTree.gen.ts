@@ -15,7 +15,7 @@ import { Route as MilestonesRouteImport } from './routes/milestones'
 import { Route as LearningRouteImport } from './routes/learning'
 import { Route as DecisionsRouteImport } from './routes/decisions'
 import { Route as AllocationRouteImport } from './routes/allocation'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
@@ -47,78 +47,78 @@ const AllocationRoute = AllocationRouteImport.update({
   path: '/allocation',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/_authenticated/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/allocation': typeof AllocationRoute
   '/decisions': typeof DecisionsRoute
   '/learning': typeof LearningRoute
   '/milestones': typeof MilestonesRoute
   '/portfolio': typeof PortfolioRoute
   '/reviews': typeof ReviewsRoute
+  '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/allocation': typeof AllocationRoute
   '/decisions': typeof DecisionsRoute
   '/learning': typeof LearningRoute
   '/milestones': typeof MilestonesRoute
   '/portfolio': typeof PortfolioRoute
   '/reviews': typeof ReviewsRoute
+  '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/allocation': typeof AllocationRoute
   '/decisions': typeof DecisionsRoute
   '/learning': typeof LearningRoute
   '/milestones': typeof MilestonesRoute
   '/portfolio': typeof PortfolioRoute
   '/reviews': typeof ReviewsRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/allocation'
     | '/decisions'
     | '/learning'
     | '/milestones'
     | '/portfolio'
     | '/reviews'
+    | '/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/allocation'
     | '/decisions'
     | '/learning'
     | '/milestones'
     | '/portfolio'
     | '/reviews'
+    | '/'
   id:
     | '__root__'
-    | '/'
     | '/allocation'
     | '/decisions'
     | '/learning'
     | '/milestones'
     | '/portfolio'
     | '/reviews'
+    | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AllocationRoute: typeof AllocationRoute
   DecisionsRoute: typeof DecisionsRoute
   LearningRoute: typeof LearningRoute
   MilestonesRoute: typeof MilestonesRoute
   PortfolioRoute: typeof PortfolioRoute
   ReviewsRoute: typeof ReviewsRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,24 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AllocationRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AllocationRoute: AllocationRoute,
   DecisionsRoute: DecisionsRoute,
   LearningRoute: LearningRoute,
   MilestonesRoute: MilestonesRoute,
   PortfolioRoute: PortfolioRoute,
   ReviewsRoute: ReviewsRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
