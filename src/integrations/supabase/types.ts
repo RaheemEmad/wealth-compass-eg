@@ -158,6 +158,45 @@ export type Database = {
         }
         Relationships: []
       }
+      insights: {
+        Row: {
+          created_at: string
+          dismissed: boolean
+          explanation: string
+          generated_at: string
+          headline: string
+          id: string
+          rule_key: string | null
+          severity: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dismissed?: boolean
+          explanation?: string
+          generated_at?: string
+          headline: string
+          id?: string
+          rule_key?: string | null
+          severity?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dismissed?: boolean
+          explanation?: string
+          generated_at?: string
+          headline?: string
+          id?: string
+          rule_key?: string | null
+          severity?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learning_topics: {
         Row: {
           complete: boolean
