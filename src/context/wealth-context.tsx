@@ -10,6 +10,12 @@ import {
 } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import {
+  getMarketRates,
+  refreshHoldingPrices,
+  type MarketRates,
+  type RefreshResult,
+} from "@/lib/market.functions";
 
 export type HoldingType = "egyptian_stock" | "mutual_fund" | "gold" | "usd" | "cash";
 
@@ -19,6 +25,8 @@ export interface Holding {
   type: HoldingType;
   amountInvested: number; // EGP
   currentValue: number; // EGP
+  ticker?: string | null;
+  quantity?: number | null;
 }
 
 export type AllocationCategory = "usd" | "emergency" | "investments" | "gold" | "cash";
@@ -95,6 +103,7 @@ type Action =
   | { type: "addHolding"; holding: Holding }
   | { type: "updateHolding"; id: string; patch: Partial<Holding> }
   | { type: "removeHolding"; id: string }
+  | { type: "applyHoldingValues"; updates: { id: string; currentValue: number }[] }
   | { type: "addDecision"; entry: DecisionEntry }
   | { type: "toggleLearning"; id: string }
   | { type: "setLearningNotes"; id: string; notes: string }
@@ -165,6 +174,15 @@ function reducer(state: WealthState, action: Action): WealthState {
       };
     case "removeHolding":
       return { ...state, holdings: state.holdings.filter((h) => h.id !== action.id) };
+    case "applyHoldingValues": {
+      const map = new Map(action.updates.map((u) => [u.id, u.currentValue]));
+      return {
+        ...state,
+        holdings: state.holdings.map((h) =>
+          map.has(h.id) ? { ...h, currentValue: map.get(h.id)! } : h,
+        ),
+      };
+    }
     case "addDecision":
       return { ...state, decisions: [action.entry, ...state.decisions] };
     case "toggleLearning":
@@ -199,6 +217,9 @@ interface WealthContextValue {
     emergencyTarget3: number;
     emergencyTarget6: number;
   };
+  marketRates: MarketRates | null;
+  refreshMarket: () => Promise<RefreshResult | null>;
+  refreshing: boolean;
 }
 
 const WealthContext = createContext<WealthContextValue | null>(null);
@@ -207,6 +228,8 @@ export function WealthProvider({ children }: { children: ReactNode }) {
   const [state, rawDispatch] = useReducer(reducer, EMPTY_STATE);
   const [loading, setLoading] = useState(true);
   const userIdRef = useRef<string | null>(null);
+  const [marketRates, setMarketRates] = useState<MarketRates | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Load everything from the DB on mount / when the user changes.
   useEffect(() => {
@@ -272,6 +295,8 @@ export function WealthProvider({ children }: { children: ReactNode }) {
             type: r.type as HoldingType,
             amountInvested: Number(r.amount_invested) || 0,
             currentValue: Number(r.current_value) || 0,
+            ticker: r.ticker ?? null,
+            quantity: r.quantity == null ? null : Number(r.quantity),
           })),
           decisions: (decisionsRes.data ?? []).map((r: any) => ({
             id: r.id,
@@ -301,6 +326,15 @@ export function WealthProvider({ children }: { children: ReactNode }) {
         },
       });
       setLoading(false);
+    })();
+    // Fetch market rates in the background; don't block initial render.
+    void (async () => {
+      try {
+        const rates = await getMarketRates();
+        setMarketRates(rates);
+      } catch (err) {
+        console.warn("market rates fetch failed", err);
+      }
     })();
     return () => {
       cancelled = true;
@@ -335,7 +369,27 @@ export function WealthProvider({ children }: { children: ReactNode }) {
     };
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch, derived, loading }), [state, derived, loading, dispatch]);
+  const refreshMarket = useMemo(
+    () => async () => {
+      if (!userIdRef.current) return null;
+      setRefreshing(true);
+      try {
+        const res = await refreshHoldingPrices();
+        setMarketRates(res.rates);
+        const ok = res.updates.filter((u) => u.ok).map((u) => ({ id: u.id, currentValue: u.currentValue }));
+        if (ok.length) rawDispatch({ type: "applyHoldingValues", updates: ok });
+        return res;
+      } finally {
+        setRefreshing(false);
+      }
+    },
+    [],
+  );
+
+  const value = useMemo(
+    () => ({ state, dispatch, derived, loading, marketRates, refreshMarket, refreshing }),
+    [state, derived, loading, dispatch, marketRates, refreshMarket, refreshing],
+  );
 
   return <WealthContext.Provider value={value}>{children}</WealthContext.Provider>;
 }
@@ -403,6 +457,8 @@ async function persist(
           type: action.holding.type,
           amount_invested: action.holding.amountInvested,
           current_value: action.holding.currentValue,
+          ticker: action.holding.ticker ?? null,
+          quantity: action.holding.quantity ?? null,
         });
         return;
       }
@@ -418,12 +474,19 @@ async function persist(
             ...(action.patch.currentValue !== undefined && {
               current_value: action.patch.currentValue,
             }),
+            ...(action.patch.ticker !== undefined && { ticker: action.patch.ticker }),
+            ...(action.patch.quantity !== undefined && { quantity: action.patch.quantity }),
           })
           .eq("id", action.id);
         return;
       }
       case "removeHolding": {
         await supabase.from("holdings").delete().eq("id", action.id);
+        return;
+      }
+      case "applyHoldingValues": {
+        // Prices are already written server-side by refreshHoldingPrices;
+        // nothing to persist from the client.
         return;
       }
       case "addDecision": {
