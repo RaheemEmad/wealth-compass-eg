@@ -1,8 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
-  PieChart,
-  Trophy,
   Coins,
   LogOut,
   Brain,
@@ -27,8 +25,6 @@ import { supabase } from "@/integrations/supabase/client";
 const items = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Financial Hub", url: "/hub", icon: Compass },
-  { title: "Allocation", url: "/allocation", icon: PieChart },
-  { title: "Milestones", url: "/milestones", icon: Trophy },
   { title: "Behaviour", url: "/behavior", icon: Brain },
 ];
 
