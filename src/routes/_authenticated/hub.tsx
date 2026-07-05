@@ -41,10 +41,8 @@ import {
 } from "@/components/ui/select";
 import {
   HOLDING_TYPE_LABEL,
-  ALLOCATION_CATEGORY_LABEL,
   TARGET_ALLOCATION,
   useWealth,
-  type AllocationCategory,
   type HoldingType,
   type ReviewEntry,
 } from "@/context/wealth-context";
@@ -75,7 +73,7 @@ export const Route = createFileRoute("/_authenticated/hub")({
 });
 
 const TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
-const ALLOC_ORDER: AllocationCategory[] = ["emergency", "usd", "investments", "gold", "cash"];
+const ALLOC_TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
 const CATEGORY_COLORS = [
   "oklch(0.82 0.15 82)",
   "oklch(0.66 0.14 235)",
@@ -341,14 +339,12 @@ function Warn({ children }: { children: React.ReactNode }) {
 function AllocationDrift() {
   const { state, derived } = useWealth();
   const total = derived.portfolioValue || 1;
-  const data = ALLOC_ORDER.map((k) => {
+  const data = ALLOC_TYPES.map((t) => {
     const actual =
-      state.holdings
-        .filter((h) => (k === "emergency" || k === "investments" ? false : h.type === k))
-        .reduce((s, h) => s + h.currentValue, 0) / total;
+      state.holdings.filter((h) => h.type === t).reduce((s, h) => s + h.currentValue, 0) / total;
     return {
-      name: ALLOCATION_CATEGORY_LABEL[k],
-      target: TARGET_ALLOCATION[k],
+      name: HOLDING_TYPE_LABEL[t],
+      target: TARGET_ALLOCATION[t],
       actual: Math.round(actual * 1000) / 10,
     };
   });
