@@ -112,9 +112,9 @@ function ReviewsPage() {
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke="var(--gold)"
+                  stroke="oklch(0.82 0.15 82)"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: "var(--gold)" }}
+                  dot={{ r: 3, fill: "oklch(0.82 0.15 82)" }}
                   activeDot={{ r: 5 }}
                 />
               </LineChart>
