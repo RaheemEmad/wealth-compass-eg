@@ -1,4 +1,10 @@
 import type { WealthState } from "@/context/wealth-context";
+import {
+  BASELINE_MONTHLY_EGP,
+  lastNMonthKeys,
+  totalsByMonth,
+  upwardStreak,
+} from "./expenses";
 
 export interface HealthCategory {
   key: string;
@@ -18,14 +24,31 @@ interface Derived {
 }
 
 export function computeHealthScore(state: WealthState, derived: Derived): HealthResult {
-  const { profile, holdings } = state;
+  const { profile, holdings, expenses } = state;
 
   const income = clamp01(profile.monthlyIncome / 25000) * 10;
   const savings = clamp01(derived.savingsRate / 50) * 10;
   const debt = profile.hasDebt ? 4 : 10;
   const risk =
     profile.riskTolerance === "balanced" ? 9 : profile.riskTolerance === "aggressive" ? 7 : 6;
-  const discipline = clamp(profile.disciplineScore, 0, 10);
+  // Discipline: start from self-report, then adjust based on real spending trend.
+  // - Streak of 2+ months of rising spend → penalty.
+  // - Current month over the 13,500 EGP baseline → penalty scaled to overage.
+  // - Current month below baseline with no upward streak → small bonus.
+  const months = lastNMonthKeys(6);
+  const totals = totalsByMonth(expenses, months);
+  const series = months.map((m) => totals[m]);
+  const current = series[series.length - 1] ?? 0;
+  const streak = upwardStreak(series);
+  let discipline = clamp(profile.disciplineScore, 0, 10);
+  if (streak >= 2) discipline -= Math.min(3, streak);
+  if (current > BASELINE_MONTHLY_EGP) {
+    const over = (current - BASELINE_MONTHLY_EGP) / BASELINE_MONTHLY_EGP;
+    discipline -= Math.min(3, over * 6);
+  } else if (current > 0 && streak === 0) {
+    discipline += 0.5;
+  }
+  discipline = clamp(discipline, 0, 10);
   const knowledge = clamp(profile.knowledgeScore, 0, 10);
   const emergency = derived.emergencyTarget6
     ? clamp01(profile.emergencyFund / derived.emergencyTarget6) * 10
