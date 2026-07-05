@@ -12,7 +12,6 @@ import {
 } from "@/context/wealth-context";
 import { formatEGP, formatPct } from "@/lib/format";
 import { computeHealthScore } from "@/lib/health-score";
-import { currentMonthKey, lastNMonthKeys, totalsByMonth } from "@/lib/expenses";
 
 export const Route = createFileRoute("/_authenticated/")({
   component: Dashboard,
@@ -30,12 +29,8 @@ function Dashboard() {
   const { state, derived } = useWealth();
   const health = computeHealthScore(state, derived);
 
-  const months = lastNMonthKeys(2);
-  const totals = totalsByMonth(state.expenses, months);
-  const currentMonthSpend = totals[currentMonthKey()] ?? 0;
-  const prevMonthSpend = totals[months[0]] ?? 0;
+  const { currentMonthSpend, prevMonthSpend, liveSurplus } = derived;
   const spendDelta = currentMonthSpend - prevMonthSpend;
-  const liveSurplus = state.profile.monthlyIncome - currentMonthSpend;
 
   const surplus = Math.max(liveSurplus, 0);
   const splits = state.allocationRules.splits;

@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import {
   ALLOCATION_CATEGORY_LABEL,
@@ -31,7 +30,12 @@ const ORDER: AllocationCategory[] = ["emergency", "usd", "investments", "gold", 
 
 function AllocationPage() {
   const { state, dispatch, derived } = useWealth();
-  const [surplus, setSurplus] = useState<number>(Math.max(derived.monthlySurplus, 0));
+  const [surplus, setSurplus] = useState<number>(derived.liveSurplus);
+  const [touched, setTouched] = useState(false);
+  // Keep surplus reactive to live expenses/income until the user overrides.
+  useEffect(() => {
+    if (!touched) setSurplus(derived.liveSurplus);
+  }, [derived.liveSurplus, touched]);
   const splits = state.allocationRules.splits;
   const sum = ORDER.reduce((s, k) => s + splits[k], 0);
   const balanced = Math.round(sum) === 100;
@@ -91,14 +95,38 @@ function AllocationPage() {
                 id="surplus"
                 type="number"
                 value={surplus}
-                onChange={(e) => setSurplus(Number(e.target.value) || 0)}
+                onChange={(e) => {
+                  setTouched(true);
+                  setSurplus(Number(e.target.value) || 0);
+                }}
                 className="mt-2 h-11 font-display text-lg tabular"
               />
             </div>
             <div className="flex flex-col justify-end text-sm text-muted-foreground">
               <span>Income {formatEGP(state.profile.monthlyIncome)}</span>
-              <span>Expenses {formatEGP(state.profile.monthlyExpenses)}</span>
-              <span>Suggested surplus {formatEGP(derived.monthlySurplus)}</span>
+              <span>
+                Spent this month{" "}
+                <span className="text-foreground tabular">
+                  {formatEGP(derived.currentMonthSpend)}
+                </span>
+              </span>
+              <span>
+                Live surplus{" "}
+                <span className="text-foreground tabular">
+                  {formatEGP(derived.liveSurplus)}
+                </span>
+                {touched && (
+                  <button
+                    onClick={() => {
+                      setTouched(false);
+                      setSurplus(derived.liveSurplus);
+                    }}
+                    className="ml-2 text-xs text-[color:var(--gold)] underline"
+                  >
+                    reset
+                  </button>
+                )}
+              </span>
             </div>
           </div>
 
@@ -108,18 +136,30 @@ function AllocationPage() {
                 <div className="mb-2 flex items-center justify-between text-sm">
                   <span className="font-medium">{ALLOCATION_CATEGORY_LABEL[k]}</span>
                   <span className="tabular text-muted-foreground">
-                    {splits[k]}% · {formatEGP(breakdown[k])}
+                    {formatEGP(breakdown[k])}
                   </span>
                 </div>
-                <Slider
-                  value={[splits[k]]}
-                  min={0}
-                  max={100}
-                  step={1}
-                  onValueChange={([v]) =>
-                    dispatch({ type: "setAllocationSplit", category: k, value: v })
-                  }
-                />
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={splits[k]}
+                    onChange={(e) => {
+                      const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                      dispatch({ type: "setAllocationSplit", category: k, value: v });
+                    }}
+                    className="h-9 w-24 tabular"
+                  />
+                  <span className="text-sm text-muted-foreground">%</span>
+                  <div className="ml-2 h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-[color:var(--gold)]"
+                      style={{ width: `${Math.min(100, splits[k])}%` }}
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>

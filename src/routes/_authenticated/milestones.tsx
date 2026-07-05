@@ -35,6 +35,11 @@ function MilestonesPage() {
       ? Math.min(100, ((nw - prevAmount) / (nextTier.amount - prevAmount)) * 100)
       : 100;
 
+  // Live pace pulled from real expenses + income (shared derived value).
+  const pace = derived.annualSavingsPace;
+  const remaining = Math.max(0, (nextTier?.amount ?? 0) - nw);
+  const monthsToNext = pace > 0 ? Math.ceil((remaining / pace) * 12) : null;
+
   return (
     <div className="pb-16">
       <PageHeader
@@ -59,6 +64,44 @@ function MilestonesPage() {
               </div>
               <div className="mt-2 font-display text-2xl font-semibold tabular">
                 {formatPct(progressToNext, 1)}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 border-t border-border/40 pt-5 sm:grid-cols-3">
+            <div>
+              <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                Live monthly surplus
+              </div>
+              <div className="mt-1 font-display text-lg tabular">
+                {formatEGP(derived.liveSurplus)}
+              </div>
+              <div className="text-xs text-muted-foreground">from income − expenses</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                Annual savings pace
+              </div>
+              <div className="mt-1 font-display text-lg tabular">
+                {formatEGP(pace)}
+              </div>
+              <div className="text-xs text-muted-foreground">at current pace</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                ETA to {nextTier.label}
+              </div>
+              <div className="mt-1 font-display text-lg tabular">
+                {monthsToNext == null
+                  ? "—"
+                  : monthsToNext > 240
+                    ? "20+ yrs"
+                    : monthsToNext >= 12
+                      ? `${Math.round(monthsToNext / 12)} yrs`
+                      : `${monthsToNext} mo`}
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {formatEGP(remaining)} to go
               </div>
             </div>
           </div>
