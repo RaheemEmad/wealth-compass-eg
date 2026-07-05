@@ -1158,3 +1158,295 @@ function ReviewPanel() {
 
 // touched to keep import used
 void currentMonthKey;
+
+/* ----------------------------- Income & Allocation ----------------------------- */
+
+function IncomeCard() {
+  const { state, dispatch, derived } = useWealth();
+  const [income, setIncome] = useState<number>(state.profile.monthlyIncome);
+  useEffect(() => {
+    setIncome(state.profile.monthlyIncome);
+  }, [state.profile.monthlyIncome]);
+
+  function commit(v: number) {
+    if (v === state.profile.monthlyIncome) return;
+    dispatch({ type: "updateProfile", patch: { monthlyIncome: v } });
+  }
+
+  const spent = derived.currentMonthSpend;
+  const surplus = derived.liveSurplus;
+  const rate = derived.savingsRate;
+
+  return (
+    <div className="rounded-xl border-2 border-[color:var(--gold)]/40 bg-gradient-to-br from-[color:var(--gold)]/5 to-transparent p-5">
+      <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+        <Wallet className="h-3.5 w-3.5 text-[color:var(--gold)]" />
+        Monthly income (EGP)
+      </div>
+      <div className="mt-2">
+        <Input
+          type="number"
+          value={income || ""}
+          placeholder="0"
+          onChange={(e) => setIncome(Number(e.target.value) || 0)}
+          onBlur={() => commit(income)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          }}
+          className="h-14 border-none bg-transparent px-0 font-display text-3xl font-semibold tabular text-[color:var(--gold)] shadow-none focus-visible:ring-0"
+        />
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Edit once — allocation, milestones, insights and projections all update.
+      </p>
+
+      <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border/40 pt-4 text-xs">
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Spent</div>
+          <div className="mt-0.5 tabular font-semibold">{formatEGP(spent)}</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Surplus</div>
+          <div
+            className={`mt-0.5 tabular font-semibold ${
+              surplus > 0 ? "text-[color:var(--gain)]" : "text-muted-foreground"
+            }`}
+          >
+            {formatEGP(surplus)}
+          </div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Rate</div>
+          <div className="mt-0.5 tabular font-semibold">{formatPct(rate, 0)}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AllocationPlanner() {
+  const { state, dispatch, derived } = useWealth();
+  const splits = state.allocationRules.splits;
+  const phase = state.allocationRules.phase;
+  const surplus = derived.liveSurplus;
+  const sum = ALLOC_ORDER.reduce((s, k) => s + splits[k], 0);
+  const balanced = Math.round(sum) === 100;
+
+  const breakdown = ALLOC_ORDER.reduce(
+    (acc, k) => {
+      acc[k] = Math.round((surplus * splits[k]) / 100);
+      return acc;
+    },
+    {} as Record<AllocationCategory, number>,
+  );
+
+  function logMonth() {
+    dispatch({
+      type: "logAllocation",
+      entry: {
+        id: `log-${Date.now()}`,
+        date: new Date().toISOString(),
+        surplus,
+        breakdown,
+      },
+    });
+    toast.success("Month logged. Milestones & net worth updated.");
+  }
+
+  return (
+    <div className="rounded-xl border border-border/60 bg-card p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="font-display text-base font-semibold">Monthly Allocation Planner</h3>
+          <p className="text-[11px] text-muted-foreground">
+            Splitting {formatEGP(surplus)} of live surplus by rule — not by mood.
+          </p>
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 p-1">
+          {[1, 2].map((p) => (
+            <button
+              key={p}
+              onClick={() =>
+                dispatch({ type: "setAllocationPhase", phase: p as 1 | 2 })
+              }
+              className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                phase === p
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Phase {p}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        {ALLOC_ORDER.map((k) => (
+          <div key={k} className="flex items-center gap-3">
+            <div className="w-32 text-sm">{ALLOCATION_CATEGORY_LABEL[k]}</div>
+            <Input
+              type="number"
+              min={0}
+              max={100}
+              value={splits[k]}
+              onChange={(e) => {
+                const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                dispatch({ type: "setAllocationSplit", category: k, value: v });
+              }}
+              className="h-8 w-20 tabular"
+            />
+            <span className="text-xs text-muted-foreground">%</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-[color:var(--gold)]"
+                style={{ width: `${Math.min(100, splits[k])}%` }}
+              />
+            </div>
+            <div className="w-24 text-right tabular text-sm">{formatEGP(breakdown[k])}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3">
+        <div className="text-xs">
+          Total{" "}
+          <span
+            className={`tabular font-semibold ${
+              balanced ? "text-[color:var(--gain)]" : "text-[color:var(--loss)]"
+            }`}
+          >
+            {sum}%
+          </span>
+          {!balanced && (
+            <span className="ml-2 text-muted-foreground">must sum to 100</span>
+          )}
+        </div>
+        <Button size="sm" onClick={logMonth} disabled={!balanced || surplus <= 0}>
+          Log this month
+        </Button>
+      </div>
+
+      {state.allocationLog.length > 0 && (
+        <div className="mt-3 text-[11px] text-muted-foreground">
+          {state.allocationLog.length} month
+          {state.allocationLog.length === 1 ? "" : "s"} logged · last{" "}
+          {formatDate(state.allocationLog[0].date)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ----------------------------- Milestones ----------------------------- */
+
+function MilestonesPanel() {
+  const { derived } = useWealth();
+  const nw = derived.netWorth;
+  const currentIndex = TIERS.findIndex((t) => nw < t.amount);
+  const activeIndex = currentIndex === -1 ? TIERS.length - 1 : currentIndex;
+  const nextTier = TIERS[activeIndex];
+  const prevAmount = activeIndex > 0 ? TIERS[activeIndex - 1].amount : 0;
+  const progressToNext =
+    nextTier && nw < nextTier.amount
+      ? Math.min(100, ((nw - prevAmount) / (nextTier.amount - prevAmount)) * 100)
+      : 100;
+  const pace = derived.annualSavingsPace;
+  const remaining = Math.max(0, (nextTier?.amount ?? 0) - nw);
+  const monthsToNext = pace > 0 ? Math.ceil((remaining / pace) * 12) : null;
+
+  return (
+    <div className="rounded-xl border border-border/60 bg-card p-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            Net worth
+          </div>
+          <div className="mt-1 font-display text-2xl font-semibold tabular text-[color:var(--gold)]">
+            {formatEGP(nw)}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            To {nextTier.label}
+          </div>
+          <div className="mt-1 font-display text-lg tabular">
+            {monthsToNext == null
+              ? "—"
+              : monthsToNext > 240
+                ? "20+ yrs"
+                : monthsToNext >= 12
+                  ? `${Math.round(monthsToNext / 12)} yrs`
+                  : `${monthsToNext} mo`}
+          </div>
+          <div className="text-[11px] text-muted-foreground">
+            {formatEGP(remaining)} · pace {formatEGP(pace)}/yr
+          </div>
+        </div>
+      </div>
+
+      <div className="relative mt-8 h-2 w-full rounded-full bg-muted">
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-[color:var(--gold)]"
+          style={{
+            width: `${Math.min(
+              100,
+              (activeIndex / (TIERS.length - 1)) * 100 +
+                progressToNext / (TIERS.length - 1),
+            )}%`,
+          }}
+        />
+        <div className="absolute -top-1 flex w-full justify-between">
+          {TIERS.map((t, i) => {
+            const reached = nw >= t.amount || i < activeIndex;
+            return (
+              <div
+                key={t.label}
+                className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
+                  reached
+                    ? "border-[color:var(--gold)] bg-[color:var(--gold)]"
+                    : i === activeIndex
+                      ? "border-[color:var(--gold)] bg-background"
+                      : "border-border bg-background"
+                }`}
+              />
+            );
+          })}
+        </div>
+        <div className="mt-6 flex w-full justify-between text-[11px] tabular text-muted-foreground">
+          {TIERS.map((t) => (
+            <span key={t.label}>{t.label}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-6 grid gap-3 md:grid-cols-3 lg:grid-cols-5">
+        {TIERS.map((t, i) => {
+          const reached = nw >= t.amount;
+          const active = i === activeIndex && !reached;
+          return (
+            <div
+              key={t.label}
+              className={`rounded-lg border p-3 text-sm transition-colors ${
+                active
+                  ? "border-[color:var(--gold)]/60 bg-[color:var(--gold)]/5"
+                  : reached
+                    ? "border-[color:var(--gain)]/40 bg-[color:var(--gain)]/5"
+                    : "border-border/60"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="font-display text-base font-semibold">{t.label}</div>
+                {reached && <Trophy className="h-4 w-4 text-[color:var(--gain)]" />}
+              </div>
+              <div className="mt-0.5 text-[11px] tabular text-muted-foreground">
+                {formatEGP(t.amount)}
+              </div>
+              <p className="mt-2 text-xs text-foreground/80">{t.focus}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
