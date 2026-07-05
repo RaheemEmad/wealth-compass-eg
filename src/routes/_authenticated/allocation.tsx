@@ -14,7 +14,7 @@ import {
 } from "@/context/wealth-context";
 import { formatEGP, formatDate } from "@/lib/format";
 
-export const Route = createFileRoute("/allocation")({
+export const Route = createFileRoute("/_authenticated/allocation")({
   head: () => ({
     meta: [
       { title: "Monthly Allocation — Wealth Playbook" },

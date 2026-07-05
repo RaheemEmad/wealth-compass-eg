@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWealth } from "@/context/wealth-context";
 import { formatDate } from "@/lib/format";
 
-export const Route = createFileRoute("/decisions")({
+export const Route = createFileRoute("/_authenticated/decisions")({
   head: () => ({
     meta: [
       { title: "Decision Checklist — Wealth Playbook" },

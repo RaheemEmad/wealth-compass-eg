@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Textarea } from "@/components/ui/textarea";
 import { useWealth } from "@/context/wealth-context";
 
-export const Route = createFileRoute("/learning")({
+export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
     meta: [
       { title: "Learning Roadmap — Wealth Playbook" },
