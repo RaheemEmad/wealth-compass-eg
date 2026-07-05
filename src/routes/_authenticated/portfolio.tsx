@@ -32,7 +32,7 @@ import {
 } from "@/context/wealth-context";
 import { formatEGP, formatPct } from "@/lib/format";
 
-export const Route = createFileRoute("/portfolio")({
+export const Route = createFileRoute("/_authenticated/portfolio")({
   head: () => ({
     meta: [
       { title: "Portfolio — Wealth Playbook" },

@@ -1,4 +1,15 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { supabase } from "@/integrations/supabase/client";
 
 export type HoldingType = "egyptian_stock" | "mutual_fund" | "gold" | "usd" | "cash";
 
@@ -76,6 +87,7 @@ export interface WealthState {
 }
 
 type Action =
+  | { type: "hydrate"; state: WealthState }
   | { type: "updateProfile"; patch: Partial<Profile> }
   | { type: "setAllocationPhase"; phase: 1 | 2 }
   | { type: "setAllocationSplit"; category: AllocationCategory; value: number }
@@ -104,81 +116,30 @@ const PHASE_2_SPLITS: Record<AllocationCategory, number> = {
   cash: 10,
 };
 
-function makeSeed(): WealthState {
-  const holdings: Holding[] = [
-    { id: "h1", name: "COMI (CIB)", type: "egyptian_stock", amountInvested: 260, currentValue: 295 },
-    { id: "h2", name: "SWDY (Sewedy Electric)", type: "egyptian_stock", amountInvested: 220, currentValue: 240 },
-    { id: "h3", name: "EAST (Eastern Company)", type: "egyptian_stock", amountInvested: 180, currentValue: 205 },
-    { id: "h4", name: "TMGH (Talaat Moustafa)", type: "egyptian_stock", amountInvested: 160, currentValue: 172 },
-    { id: "h5", name: "ETEL (Telecom Egypt)", type: "egyptian_stock", amountInvested: 140, currentValue: 130 },
-    { id: "h6", name: "MNHD (Madinet Nasr)", type: "egyptian_stock", amountInvested: 120, currentValue: 138 },
-    { id: "h7", name: "ORWE (Oriental Weavers)", type: "egyptian_stock", amountInvested: 110, currentValue: 118 },
-    { id: "h8", name: "ABUK (Abou Kir Fertilizers)", type: "egyptian_stock", amountInvested: 150, currentValue: 165 },
-    { id: "h9", name: "EFIH (EFG Holding)", type: "egyptian_stock", amountInvested: 100, currentValue: 96 },
-    { id: "h10", name: "JUFO (Juhayna)", type: "egyptian_stock", amountInvested: 90, currentValue: 94 },
-    { id: "h11", name: "PHDC (Palm Hills)", type: "egyptian_stock", amountInvested: 80, currentValue: 88 },
-    { id: "h12", name: "SKPC (Sidi Kerir Petro)", type: "egyptian_stock", amountInvested: 95, currentValue: 101 },
-    { id: "h13", name: "AZ Equity Fund", type: "mutual_fund", amountInvested: 260, currentValue: 278 },
-    { id: "h14", name: "HSBC Money Market Fund", type: "mutual_fund", amountInvested: 220, currentValue: 232 },
-    { id: "h15", name: "Gold (grams, physical)", type: "gold", amountInvested: 240, currentValue: 268 },
-    { id: "h16", name: "Gold ETF (EGX)", type: "gold", amountInvested: 130, currentValue: 142 },
-    { id: "h17", name: "USD cash reserve", type: "usd", amountInvested: 180, currentValue: 190 },
-    { id: "h18", name: "EGP savings buffer", type: "cash", amountInvested: 65, currentValue: 65 },
-  ];
-
-  const today = new Date();
-  const netWorthHistory: NetWorthPoint[] = Array.from({ length: 12 }).map((_, i) => {
-    const d = new Date(today.getFullYear(), today.getMonth() - (11 - i), 1);
-    const value = 8000 + i * 1350 + (i % 3) * 400;
-    return { date: d.toISOString(), value };
-  });
-
-  return {
-    profile: {
-      monthlyIncome: 26000,
-      monthlyExpenses: 13500,
-      emergencyFund: 15000,
-      hasDebt: false,
-      riskTolerance: "balanced",
-      yearsInvesting: 1,
-      disciplineScore: 7,
-      knowledgeScore: 6,
-    },
-    allocationRules: { phase: 1, splits: { ...PHASE_1_SPLITS } },
-    allocationLog: [
-      {
-        id: "log-seed-1",
-        date: new Date(today.getFullYear(), today.getMonth() - 1, 5).toISOString(),
-        surplus: 12500,
-        breakdown: {
-          emergency: 7500,
-          usd: 1875,
-          investments: 1875,
-          gold: 625,
-          cash: 625,
-        },
-      },
-    ],
-    holdings,
-    decisions: [],
-    learning: [
-      { id: "t1", title: "Budgeting", complete: true, notes: "50/30/20 baseline, tracked in spreadsheet." },
-      { id: "t2", title: "Asset Allocation", complete: true, notes: "" },
-      { id: "t3", title: "Risk & Return", complete: false, notes: "" },
-      { id: "t4", title: "Mutual Funds", complete: false, notes: "" },
-      { id: "t5", title: "Financial Statements", complete: false, notes: "" },
-      { id: "t6", title: "Valuation", complete: false, notes: "" },
-      { id: "t7", title: "Behavioral Finance", complete: false, notes: "" },
-      { id: "t8", title: "Egyptian Market Fundamentals", complete: false, notes: "" },
-      { id: "t9", title: "International Investing", complete: false, notes: "" },
-    ],
-    reviews: [],
-    netWorthHistory,
-  };
-}
+const EMPTY_STATE: WealthState = {
+  profile: {
+    monthlyIncome: 0,
+    monthlyExpenses: 0,
+    emergencyFund: 0,
+    hasDebt: false,
+    riskTolerance: "balanced",
+    yearsInvesting: 0,
+    disciplineScore: 5,
+    knowledgeScore: 5,
+  },
+  allocationRules: { phase: 1, splits: { ...PHASE_1_SPLITS } },
+  allocationLog: [],
+  holdings: [],
+  decisions: [],
+  learning: [],
+  reviews: [],
+  netWorthHistory: [],
+};
 
 function reducer(state: WealthState, action: Action): WealthState {
   switch (action.type) {
+    case "hydrate":
+      return action.state;
     case "updateProfile":
       return { ...state, profile: { ...state.profile, ...action.patch } };
     case "setAllocationPhase": {
@@ -228,6 +189,7 @@ function reducer(state: WealthState, action: Action): WealthState {
 interface WealthContextValue {
   state: WealthState;
   dispatch: React.Dispatch<Action>;
+  loading: boolean;
   derived: {
     portfolioValue: number;
     portfolioCost: number;
@@ -242,7 +204,117 @@ interface WealthContextValue {
 const WealthContext = createContext<WealthContextValue | null>(null);
 
 export function WealthProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, makeSeed);
+  const [state, rawDispatch] = useReducer(reducer, EMPTY_STATE);
+  const [loading, setLoading] = useState(true);
+  const userIdRef = useRef<string | null>(null);
+
+  // Load everything from the DB on mount / when the user changes.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: userData } = await supabase.auth.getUser();
+      const uid = userData.user?.id ?? null;
+      userIdRef.current = uid;
+      if (!uid) {
+        setLoading(false);
+        return;
+      }
+      const [profileRes, rulesRes, logRes, holdingsRes, decisionsRes, learningRes, reviewsRes, nwRes] =
+        await Promise.all([
+          supabase.from("profile").select("*").eq("user_id", uid).maybeSingle(),
+          supabase.from("allocation_rules").select("*").eq("user_id", uid).maybeSingle(),
+          supabase.from("allocation_log").select("*").eq("user_id", uid).order("date", { ascending: false }),
+          supabase.from("holdings").select("*").eq("user_id", uid).order("created_at", { ascending: true }),
+          supabase.from("decisions").select("*").eq("user_id", uid).order("date", { ascending: false }),
+          supabase.from("learning_topics").select("*").eq("user_id", uid).order("position", { ascending: true }),
+          supabase.from("reviews").select("*").eq("user_id", uid).order("date", { ascending: false }),
+          supabase.from("net_worth_history").select("*").eq("user_id", uid).order("date", { ascending: true }),
+        ]);
+      if (cancelled) return;
+
+      const profile: Profile = profileRes.data
+        ? {
+            monthlyIncome: Number(profileRes.data.monthly_income) || 0,
+            monthlyExpenses: Number(profileRes.data.monthly_expenses) || 0,
+            emergencyFund: Number(profileRes.data.emergency_fund) || 0,
+            hasDebt: !!profileRes.data.has_debt,
+            riskTolerance: (profileRes.data.risk_tolerance as Profile["riskTolerance"]) ?? "balanced",
+            yearsInvesting: Number(profileRes.data.years_investing) || 0,
+            disciplineScore: Number(profileRes.data.discipline_score) || 5,
+            knowledgeScore: Number(profileRes.data.knowledge_score) || 5,
+          }
+        : EMPTY_STATE.profile;
+
+      const allocationRules: AllocationRule = rulesRes.data
+        ? {
+            phase: (rulesRes.data.phase === 2 ? 2 : 1),
+            splits: {
+              ...PHASE_1_SPLITS,
+              ...((rulesRes.data.splits ?? {}) as Record<AllocationCategory, number>),
+            },
+          }
+        : { phase: 1, splits: { ...PHASE_1_SPLITS } };
+
+      rawDispatch({
+        type: "hydrate",
+        state: {
+          profile,
+          allocationRules,
+          allocationLog: (logRes.data ?? []).map((r: any) => ({
+            id: r.id,
+            date: r.date,
+            surplus: Number(r.surplus) || 0,
+            breakdown: r.breakdown as Record<AllocationCategory, number>,
+          })),
+          holdings: (holdingsRes.data ?? []).map((r: any) => ({
+            id: r.id,
+            name: r.name,
+            type: r.type as HoldingType,
+            amountInvested: Number(r.amount_invested) || 0,
+            currentValue: Number(r.current_value) || 0,
+          })),
+          decisions: (decisionsRes.data ?? []).map((r: any) => ({
+            id: r.id,
+            date: r.date,
+            asset: r.asset,
+            kind: r.kind as DecisionEntry["kind"],
+            score: Number(r.score) || 0,
+            verdict: r.verdict,
+            notes: r.notes ?? undefined,
+          })),
+          learning: (learningRes.data ?? []).map((r: any) => ({
+            id: r.id,
+            title: r.title,
+            complete: !!r.complete,
+            notes: r.notes ?? "",
+          })),
+          reviews: (reviewsRes.data ?? []).map((r: any) => ({
+            id: r.id,
+            date: r.date,
+            kind: r.kind as ReviewEntry["kind"],
+            answers: (r.answers ?? {}) as Record<string, string>,
+          })),
+          netWorthHistory: (nwRes.data ?? []).map((r: any) => ({
+            date: r.date,
+            value: Number(r.value) || 0,
+          })),
+        },
+      });
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Wrap dispatch: apply local update immediately, then persist to DB.
+  const dispatch = useMemo<React.Dispatch<Action>>(() => {
+    return (action: Action) => {
+      rawDispatch(action);
+      void persist(action, () => userIdRef.current, state);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const derived = useMemo(() => {
     const portfolioValue = state.holdings.reduce((s, h) => s + h.currentValue, 0);
@@ -263,9 +335,132 @@ export function WealthProvider({ children }: { children: ReactNode }) {
     };
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch, derived }), [state, derived]);
+  const value = useMemo(() => ({ state, dispatch, derived, loading }), [state, derived, loading, dispatch]);
 
   return <WealthContext.Provider value={value}>{children}</WealthContext.Provider>;
+}
+
+// Persist an action to Supabase. Uses stateBefore (pre-mutation snapshot) as
+// context for actions that need the full row (e.g. updateProfile merges patch).
+async function persist(
+  action: Action,
+  getUserId: () => string | null,
+  stateBefore: WealthState,
+): Promise<void> {
+  const uid = getUserId();
+  if (!uid) return;
+  try {
+    switch (action.type) {
+      case "updateProfile": {
+        const merged = { ...stateBefore.profile, ...action.patch };
+        await supabase.from("profile").upsert({
+          user_id: uid,
+          monthly_income: merged.monthlyIncome,
+          monthly_expenses: merged.monthlyExpenses,
+          emergency_fund: merged.emergencyFund,
+          has_debt: merged.hasDebt,
+          risk_tolerance: merged.riskTolerance,
+          years_investing: merged.yearsInvesting,
+          discipline_score: merged.disciplineScore,
+          knowledge_score: merged.knowledgeScore,
+          updated_at: new Date().toISOString(),
+        });
+        return;
+      }
+      case "setAllocationPhase": {
+        const splits = action.phase === 1 ? PHASE_1_SPLITS : PHASE_2_SPLITS;
+        await supabase.from("allocation_rules").upsert({
+          user_id: uid,
+          phase: action.phase,
+          splits,
+          updated_at: new Date().toISOString(),
+        });
+        return;
+      }
+      case "setAllocationSplit": {
+        const splits = { ...stateBefore.allocationRules.splits, [action.category]: action.value };
+        await supabase.from("allocation_rules").upsert({
+          user_id: uid,
+          phase: stateBefore.allocationRules.phase,
+          splits,
+          updated_at: new Date().toISOString(),
+        });
+        return;
+      }
+      case "logAllocation": {
+        await supabase.from("allocation_log").insert({
+          user_id: uid,
+          date: action.entry.date,
+          surplus: action.entry.surplus,
+          breakdown: action.entry.breakdown,
+        });
+        return;
+      }
+      case "addHolding": {
+        await supabase.from("holdings").insert({
+          user_id: uid,
+          name: action.holding.name,
+          type: action.holding.type,
+          amount_invested: action.holding.amountInvested,
+          current_value: action.holding.currentValue,
+        });
+        return;
+      }
+      case "updateHolding": {
+        await supabase
+          .from("holdings")
+          .update({
+            ...(action.patch.name !== undefined && { name: action.patch.name }),
+            ...(action.patch.type !== undefined && { type: action.patch.type }),
+            ...(action.patch.amountInvested !== undefined && {
+              amount_invested: action.patch.amountInvested,
+            }),
+            ...(action.patch.currentValue !== undefined && {
+              current_value: action.patch.currentValue,
+            }),
+          })
+          .eq("id", action.id);
+        return;
+      }
+      case "removeHolding": {
+        await supabase.from("holdings").delete().eq("id", action.id);
+        return;
+      }
+      case "addDecision": {
+        await supabase.from("decisions").insert({
+          user_id: uid,
+          date: action.entry.date,
+          asset: action.entry.asset,
+          kind: action.entry.kind,
+          score: action.entry.score,
+          verdict: action.entry.verdict,
+          notes: action.entry.notes ?? null,
+        });
+        return;
+      }
+      case "toggleLearning": {
+        const topic = stateBefore.learning.find((t) => t.id === action.id);
+        if (!topic) return;
+        await supabase.from("learning_topics").update({ complete: !topic.complete }).eq("id", action.id);
+        return;
+      }
+      case "setLearningNotes": {
+        await supabase.from("learning_topics").update({ notes: action.notes }).eq("id", action.id);
+        return;
+      }
+      case "addReview": {
+        await supabase.from("reviews").insert({
+          user_id: uid,
+          date: action.entry.date,
+          kind: action.entry.kind,
+          answers: action.entry.answers,
+        });
+        return;
+      }
+    }
+  } catch (err) {
+    console.error("wealth persist failed", action.type, err);
+  }
 }
 
 export function useWealth() {

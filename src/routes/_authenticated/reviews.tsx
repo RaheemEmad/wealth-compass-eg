@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useWealth, type ReviewEntry } from "@/context/wealth-context";
 import { formatDate, formatEGP } from "@/lib/format";
 
-export const Route = createFileRoute("/reviews")({
+export const Route = createFileRoute("/_authenticated/reviews")({
   head: () => ({
     meta: [
       { title: "Reviews — Wealth Playbook" },

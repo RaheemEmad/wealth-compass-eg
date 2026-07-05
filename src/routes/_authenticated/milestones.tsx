@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { useWealth } from "@/context/wealth-context";
 import { formatEGP, formatPct } from "@/lib/format";
 
-export const Route = createFileRoute("/milestones")({
+export const Route = createFileRoute("/_authenticated/milestones")({
   head: () => ({
     meta: [
       { title: "Milestones — Wealth Playbook" },
