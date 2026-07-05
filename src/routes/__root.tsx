@@ -11,9 +11,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
-import { WealthProvider } from "@/context/wealth-context";
 
 function NotFoundComponent() {
   return (
@@ -134,28 +131,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <WealthProvider>
-        <SidebarProvider>
-          <div className="flex min-h-screen w-full bg-background text-foreground">
-            <AppSidebar />
-            <div className="flex flex-1 flex-col min-w-0">
-              <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/60 bg-background/80 px-4 backdrop-blur">
-                <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-                <div className="h-5 w-px bg-border" />
-                <span className="font-display text-sm font-semibold tracking-wide text-foreground">
-                  Wealth Playbook
-                </span>
-                <span className="ml-auto rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-xs text-muted-foreground">
-                  EGP · USD · XAU
-                </span>
-              </header>
-              <main className="flex-1 min-w-0">
-                <Outlet />
-              </main>
-            </div>
-          </div>
-        </SidebarProvider>
-      </WealthProvider>
+      <Outlet />
     </QueryClientProvider>
   );
 }
