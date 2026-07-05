@@ -16,6 +16,11 @@ import {
   type MarketRates,
   type RefreshResult,
 } from "@/lib/market.functions";
+import {
+  currentMonthKey,
+  lastNMonthKeys,
+  totalsByMonth,
+} from "@/lib/expenses";
 
 export type HoldingType = "egyptian_stock" | "mutual_fund" | "gold" | "usd" | "cash";
 
@@ -228,6 +233,10 @@ interface WealthContextValue {
     portfolioCost: number;
     netWorth: number;
     monthlySurplus: number;
+    currentMonthSpend: number;
+    prevMonthSpend: number;
+    liveSurplus: number;
+    annualSavingsPace: number;
     savingsRate: number;
     emergencyTarget3: number;
     emergencyTarget6: number;
@@ -377,14 +386,29 @@ export function WealthProvider({ children }: { children: ReactNode }) {
     const portfolioCost = state.holdings.reduce((s, h) => s + h.amountInvested, 0);
     const netWorth = portfolioValue + state.profile.emergencyFund;
     const monthlySurplus = state.profile.monthlyIncome - state.profile.monthlyExpenses;
+    // Live figures pulled from real expense entries — single source of truth
+    // shared by Dashboard, Allocation, Spending and Milestones.
+    const months = lastNMonthKeys(2);
+    const totals = totalsByMonth(state.expenses, months);
+    const currentMonthSpend = totals[currentMonthKey()] ?? 0;
+    const prevMonthSpend = totals[months[0]] ?? 0;
+    const liveSurplus = Math.max(
+      state.profile.monthlyIncome - (currentMonthSpend || state.profile.monthlyExpenses),
+      0,
+    );
     const savingsRate = state.profile.monthlyIncome
-      ? (monthlySurplus / state.profile.monthlyIncome) * 100
+      ? (liveSurplus / state.profile.monthlyIncome) * 100
       : 0;
+    const annualSavingsPace = liveSurplus * 12;
     return {
       portfolioValue,
       portfolioCost,
       netWorth,
       monthlySurplus,
+      currentMonthSpend,
+      prevMonthSpend,
+      liveSurplus,
+      annualSavingsPace,
       savingsRate,
       emergencyTarget3: state.profile.monthlyExpenses * 3,
       emergencyTarget6: state.profile.monthlyExpenses * 6,
