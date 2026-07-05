@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Coins } from "lucide-react";
+import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,8 @@ function SignInForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [mode, setMode] = useState<"signin" | "forgot">("signin");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -80,6 +83,66 @@ function SignInForm() {
       return;
     }
     navigate({ to: "/" });
+  }
+
+  async function onForgot(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!email) {
+      setError("Enter your email first.");
+      return;
+    }
+    setResetLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setResetLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    toast.success("Check your inbox for a password reset link.");
+    setMode("signin");
+  }
+
+  if (mode === "forgot") {
+    return (
+      <form onSubmit={onForgot} className="space-y-4">
+        <div>
+          <Label htmlFor="forgot-email">Email</Label>
+          <Input
+            id="forgot-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1.5"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            We'll email you a link to set a new password.
+          </p>
+        </div>
+        {error && (
+          <p className="rounded-md border border-[color:var(--loss)]/40 bg-[color:var(--loss)]/10 p-2 text-xs text-[color:var(--loss)]">
+            {error}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={resetLoading}>
+          {resetLoading ? "Sending…" : "Send reset link"}
+        </Button>
+        <button
+          type="button"
+          className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => {
+            setMode("signin");
+            setError(null);
+          }}
+        >
+          Back to sign in
+        </button>
+      </form>
+    );
   }
 
   return (
@@ -116,6 +179,16 @@ function SignInForm() {
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? "Signing in…" : "Sign in"}
       </Button>
+      <button
+        type="button"
+        className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+        onClick={() => {
+          setMode("forgot");
+          setError(null);
+        }}
+      >
+        Forgot your password?
+      </button>
     </form>
   );
 }

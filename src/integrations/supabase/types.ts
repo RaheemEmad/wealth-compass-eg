@@ -102,6 +102,8 @@ export type Database = {
           current_value: number
           id: string
           name: string
+          quantity: number | null
+          ticker: string | null
           type: string
           user_id: string
         }
@@ -111,6 +113,8 @@ export type Database = {
           current_value?: number
           id?: string
           name: string
+          quantity?: number | null
+          ticker?: string | null
           type: string
           user_id: string
         }
@@ -120,6 +124,8 @@ export type Database = {
           current_value?: number
           id?: string
           name?: string
+          quantity?: number | null
+          ticker?: string | null
           type?: string
           user_id?: string
         }
