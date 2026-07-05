@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -23,6 +23,8 @@ import {
   RefreshCw,
   Sparkles,
   Trash2,
+  Trophy,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,6 +47,8 @@ import {
   useWealth,
   type HoldingType,
   type ReviewEntry,
+  ALLOCATION_CATEGORY_LABEL,
+  type AllocationCategory,
 } from "@/context/wealth-context";
 import { formatEGP, formatPct, formatDate } from "@/lib/format";
 import {
@@ -74,6 +78,20 @@ export const Route = createFileRoute("/_authenticated/hub")({
 
 const TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
 const ALLOC_TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
+const ALLOC_ORDER: AllocationCategory[] = [
+  "emergency",
+  "usd",
+  "investments",
+  "gold",
+  "cash",
+];
+const TIERS = [
+  { amount: 100_000, label: "100k", focus: "Build the habit. Emergency fund first." },
+  { amount: 250_000, label: "250k", focus: "Diversify across mutual funds and gold." },
+  { amount: 500_000, label: "500k", focus: "Refine allocation. Reduce single-stock risk." },
+  { amount: 1_000_000, label: "1M", focus: "Compound. Add international exposure." },
+  { amount: 3_000_000, label: "3M+", focus: "Preserve. Shift toward capital protection." },
+];
 const CATEGORY_COLORS = [
   "oklch(0.82 0.15 82)",
   "oklch(0.66 0.14 235)",
@@ -177,6 +195,20 @@ function HubPage() {
         />
       </div>
 
+      {/* INCOME & CASHFLOW — the single source of truth for every calculation */}
+      <SectionHeader
+        title="Income & Cashflow"
+        caption="Enter once. Every module downstream uses this number."
+      />
+      <div className="grid gap-4 px-6 md:grid-cols-3 md:px-8">
+        <div className="md:col-span-1">
+          <IncomeCard />
+        </div>
+        <div className="md:col-span-2">
+          <AllocationPlanner />
+        </div>
+      </div>
+
       {/* Insights + warnings — cross-module signals */}
       <div className="grid gap-4 px-6 py-6 md:grid-cols-3 md:px-8">
         <div className="md:col-span-2">
@@ -234,6 +266,12 @@ function HubPage() {
         <Card title="Net worth · trend">
           <NetWorthChart />
         </Card>
+      </div>
+
+      {/* MILESTONES — live progress from real balances */}
+      <SectionHeader title="Milestones" caption="Live progress, no manual updates." />
+      <div className="px-6 md:px-8">
+        <MilestonesPanel />
       </div>
 
       {/* PLAYBOOK — Decisions + Learning + Reviews merged */}
