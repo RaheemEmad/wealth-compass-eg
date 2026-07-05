@@ -67,11 +67,24 @@ function upwardStreak(series: number[]): number {
 }
 
 async function buildRules(supabase: any, userId: string): Promise<RuleSeed[]> {
-  const [profileRes, rulesRes, holdingsRes, expensesRes] = await Promise.all([
+  const [profileRes, rulesRes, holdingsRes, expensesRes, assessRes, pulseRes, decisionsRes] = await Promise.all([
     supabase.from("profile").select("*").eq("user_id", userId).maybeSingle(),
     supabase.from("allocation_rules").select("*").eq("user_id", userId).maybeSingle(),
     supabase.from("holdings").select("*").eq("user_id", userId),
     supabase.from("expenses").select("date,amount").eq("user_id", userId),
+    supabase.from("behavioral_assessments").select("question_id,score").eq("user_id", userId),
+    supabase
+      .from("behavioral_pulse_checks")
+      .select("month,followed_rules,impulsive_action,mood,notes")
+      .eq("user_id", userId)
+      .order("month", { ascending: false })
+      .limit(6),
+    supabase
+      .from("decisions")
+      .select("kind,verdict,score,date")
+      .eq("user_id", userId)
+      .order("date", { ascending: false })
+      .limit(10),
   ]);
 
   const profile = profileRes.data ?? {};
@@ -160,6 +173,70 @@ async function buildRules(supabase: any, userId: string): Promise<RuleSeed[]> {
         });
       }
     }
+  }
+
+  // 5. Behavioural flags (loss aversion, FOMO, impulsive pulses)
+  const assessments = (assessRes.data ?? []) as { question_id: string; score: number }[];
+  const pulses = (pulseRes.data ?? []) as {
+    month: string;
+    followed_rules: boolean;
+    impulsive_action: boolean;
+    mood: string;
+    notes: string;
+  }[];
+  const decisions = (decisionsRes.data ?? []) as {
+    kind: string;
+    verdict: string;
+    score: number;
+    date: string;
+  }[];
+
+  const dimByPrefix: Record<string, { sum: number; max: number }> = {};
+  for (const a of assessments) {
+    const prefix = a.question_id.split("_")[0];
+    const rec = dimByPrefix[prefix] ?? { sum: 0, max: 0 };
+    rec.sum += a.score;
+    rec.max += 3;
+    dimByPrefix[prefix] = rec;
+  }
+  const fomoScore = dimByPrefix.fomo ? dimByPrefix.fomo.sum / dimByPrefix.fomo.max : null;
+  const lossScore = dimByPrefix.loss ? dimByPrefix.loss.sum / dimByPrefix.loss.max : null;
+  const recentImpulsive = pulses.filter((p) => p.impulsive_action).length;
+  const recentOffPlan = pulses.filter((p) => !p.followed_rules).length;
+
+  if (fomoScore !== null && fomoScore < 0.5) {
+    const recentBuys = decisions.filter(
+      (d) => d.kind === "buy" && Number(d.score) < 60,
+    );
+    const buyNote =
+      recentBuys.length > 0
+        ? ` Recent low-score buys: ${recentBuys.length} in the last 10 decisions (avg score ${Math.round(recentBuys.reduce((s, d) => s + Number(d.score), 0) / recentBuys.length)}).`
+        : "";
+    seeds.push({
+      rule_key: "behavior_fomo",
+      headline: `FOMO tendency is elevated (${Math.round(fomoScore * 100)}% score) — pattern-match new buy ideas against your checklist before acting.`,
+      severity: fomoScore < 0.3 ? "alert" : "warn",
+      context: `Behavioural profile: FOMO resistance ${Math.round(fomoScore * 100)}%. ${recentImpulsive}/${pulses.length || 0} recent pulse checks reported impulsive action.${buyNote} Advisory only — surface caution when a proposed buy skipped the Decision Checklist.`,
+    });
+  }
+
+  if (lossScore !== null && lossScore < 0.5) {
+    seeds.push({
+      rule_key: "behavior_loss_aversion",
+      headline: `Loss-aversion score is low (${Math.round(lossScore * 100)}%) — pre-commit to your sell rules before the next drawdown.`,
+      severity: "warn",
+      context: `Behavioural profile: loss aversion ${Math.round(lossScore * 100)}%. Historic tendency is to sell during drops. Revisit the Decision Checklist "sell only if thesis breaks" rule now, while conditions are calm.`,
+    });
+  }
+
+  if (recentImpulsive >= 2 || recentOffPlan >= 2) {
+    const moods = pulses.map((p) => p.mood).filter(Boolean).slice(0, 3).join(", ");
+    seeds.push({
+      rule_key: "behavior_recent_impulses",
+      headline: `${recentImpulsive} of the last ${pulses.length} pulse checks flagged impulsive action.`,
+      severity: "warn",
+      context: `Recent pulse checks: ${recentImpulsive} impulsive, ${recentOffPlan} off-plan out of ${pulses.length}. Recent moods: ${moods || "n/a"}. Consider tightening the pre-trade checklist for the next month.`,
+    });
   }
 
   return seeds;
