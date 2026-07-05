@@ -62,6 +62,66 @@ export type Database = {
         }
         Relationships: []
       }
+      behavioral_assessments: {
+        Row: {
+          answer: string
+          id: string
+          question_id: string
+          score: number
+          taken_at: string
+          user_id: string
+        }
+        Insert: {
+          answer: string
+          id?: string
+          question_id: string
+          score?: number
+          taken_at?: string
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          id?: string
+          question_id?: string
+          score?: number
+          taken_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      behavioral_pulse_checks: {
+        Row: {
+          followed_rules: boolean
+          id: string
+          impulsive_action: boolean
+          month: string
+          mood: string
+          notes: string
+          submitted_at: string
+          user_id: string
+        }
+        Insert: {
+          followed_rules?: boolean
+          id?: string
+          impulsive_action?: boolean
+          month: string
+          mood?: string
+          notes?: string
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          followed_rules?: boolean
+          id?: string
+          impulsive_action?: boolean
+          month?: string
+          mood?: string
+          notes?: string
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       decisions: {
         Row: {
           asset: string
