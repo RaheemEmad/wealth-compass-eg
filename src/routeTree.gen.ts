@@ -13,10 +13,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedMilestonesRouteImport } from './routes/_authenticated/milestones'
 import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
 import { Route as AuthenticatedBehaviorRouteImport } from './routes/_authenticated/behavior'
-import { Route as AuthenticatedAllocationRouteImport } from './routes/_authenticated/allocation'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -37,11 +35,6 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMilestonesRoute = AuthenticatedMilestonesRouteImport.update({
-  id: '/milestones',
-  path: '/milestones',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
   id: '/hub',
   path: '/hub',
@@ -52,28 +45,19 @@ const AuthenticatedBehaviorRoute = AuthenticatedBehaviorRouteImport.update({
   path: '/behavior',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAllocationRoute = AuthenticatedAllocationRouteImport.update({
-  id: '/allocation',
-  path: '/allocation',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/allocation': typeof AuthenticatedAllocationRoute
   '/behavior': typeof AuthenticatedBehaviorRoute
   '/hub': typeof AuthenticatedHubRoute
-  '/milestones': typeof AuthenticatedMilestonesRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/allocation': typeof AuthenticatedAllocationRoute
   '/behavior': typeof AuthenticatedBehaviorRoute
   '/hub': typeof AuthenticatedHubRoute
-  '/milestones': typeof AuthenticatedMilestonesRoute
   '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
@@ -81,40 +65,22 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/allocation': typeof AuthenticatedAllocationRoute
   '/_authenticated/behavior': typeof AuthenticatedBehaviorRoute
   '/_authenticated/hub': typeof AuthenticatedHubRoute
-  '/_authenticated/milestones': typeof AuthenticatedMilestonesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/auth'
-    | '/reset-password'
-    | '/allocation'
-    | '/behavior'
-    | '/hub'
-    | '/milestones'
+  fullPaths: '/' | '/auth' | '/reset-password' | '/behavior' | '/hub'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/auth'
-    | '/reset-password'
-    | '/allocation'
-    | '/behavior'
-    | '/hub'
-    | '/milestones'
-    | '/'
+  to: '/auth' | '/reset-password' | '/behavior' | '/hub' | '/'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
-    | '/_authenticated/allocation'
     | '/_authenticated/behavior'
     | '/_authenticated/hub'
-    | '/_authenticated/milestones'
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
@@ -154,13 +120,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/milestones': {
-      id: '/_authenticated/milestones'
-      path: '/milestones'
-      fullPath: '/milestones'
-      preLoaderRoute: typeof AuthenticatedMilestonesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/hub': {
       id: '/_authenticated/hub'
       path: '/hub'
@@ -175,29 +134,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBehaviorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/allocation': {
-      id: '/_authenticated/allocation'
-      path: '/allocation'
-      fullPath: '/allocation'
-      preLoaderRoute: typeof AuthenticatedAllocationRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAllocationRoute: typeof AuthenticatedAllocationRoute
   AuthenticatedBehaviorRoute: typeof AuthenticatedBehaviorRoute
   AuthenticatedHubRoute: typeof AuthenticatedHubRoute
-  AuthenticatedMilestonesRoute: typeof AuthenticatedMilestonesRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAllocationRoute: AuthenticatedAllocationRoute,
   AuthenticatedBehaviorRoute: AuthenticatedBehaviorRoute,
   AuthenticatedHubRoute: AuthenticatedHubRoute,
-  AuthenticatedMilestonesRoute: AuthenticatedMilestonesRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 
