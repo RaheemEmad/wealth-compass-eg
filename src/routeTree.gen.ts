@@ -13,14 +13,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedSpendingRouteImport } from './routes/_authenticated/spending'
-import { Route as AuthenticatedReviewsRouteImport } from './routes/_authenticated/reviews'
-import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
 import { Route as AuthenticatedMilestonesRouteImport } from './routes/_authenticated/milestones'
-import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
-import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
 import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
-import { Route as AuthenticatedDecisionsRouteImport } from './routes/_authenticated/decisions'
 import { Route as AuthenticatedBehaviorRouteImport } from './routes/_authenticated/behavior'
 import { Route as AuthenticatedAllocationRouteImport } from './routes/_authenticated/allocation'
 
@@ -43,44 +37,14 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSpendingRoute = AuthenticatedSpendingRouteImport.update({
-  id: '/spending',
-  path: '/spending',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedReviewsRoute = AuthenticatedReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPortfolioRoute = AuthenticatedPortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedMilestonesRoute = AuthenticatedMilestonesRouteImport.update({
   id: '/milestones',
   path: '/milestones',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedLearningRoute = AuthenticatedLearningRouteImport.update({
-  id: '/learning',
-  path: '/learning',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
-  id: '/insights',
-  path: '/insights',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
   id: '/hub',
   path: '/hub',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDecisionsRoute = AuthenticatedDecisionsRouteImport.update({
-  id: '/decisions',
-  path: '/decisions',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBehaviorRoute = AuthenticatedBehaviorRouteImport.update({
@@ -100,28 +64,16 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/allocation': typeof AuthenticatedAllocationRoute
   '/behavior': typeof AuthenticatedBehaviorRoute
-  '/decisions': typeof AuthenticatedDecisionsRoute
   '/hub': typeof AuthenticatedHubRoute
-  '/insights': typeof AuthenticatedInsightsRoute
-  '/learning': typeof AuthenticatedLearningRoute
   '/milestones': typeof AuthenticatedMilestonesRoute
-  '/portfolio': typeof AuthenticatedPortfolioRoute
-  '/reviews': typeof AuthenticatedReviewsRoute
-  '/spending': typeof AuthenticatedSpendingRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/allocation': typeof AuthenticatedAllocationRoute
   '/behavior': typeof AuthenticatedBehaviorRoute
-  '/decisions': typeof AuthenticatedDecisionsRoute
   '/hub': typeof AuthenticatedHubRoute
-  '/insights': typeof AuthenticatedInsightsRoute
-  '/learning': typeof AuthenticatedLearningRoute
   '/milestones': typeof AuthenticatedMilestonesRoute
-  '/portfolio': typeof AuthenticatedPortfolioRoute
-  '/reviews': typeof AuthenticatedReviewsRoute
-  '/spending': typeof AuthenticatedSpendingRoute
   '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
@@ -131,14 +83,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/allocation': typeof AuthenticatedAllocationRoute
   '/_authenticated/behavior': typeof AuthenticatedBehaviorRoute
-  '/_authenticated/decisions': typeof AuthenticatedDecisionsRoute
   '/_authenticated/hub': typeof AuthenticatedHubRoute
-  '/_authenticated/insights': typeof AuthenticatedInsightsRoute
-  '/_authenticated/learning': typeof AuthenticatedLearningRoute
   '/_authenticated/milestones': typeof AuthenticatedMilestonesRoute
-  '/_authenticated/portfolio': typeof AuthenticatedPortfolioRoute
-  '/_authenticated/reviews': typeof AuthenticatedReviewsRoute
-  '/_authenticated/spending': typeof AuthenticatedSpendingRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
@@ -149,28 +95,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/allocation'
     | '/behavior'
-    | '/decisions'
     | '/hub'
-    | '/insights'
-    | '/learning'
     | '/milestones'
-    | '/portfolio'
-    | '/reviews'
-    | '/spending'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
     | '/reset-password'
     | '/allocation'
     | '/behavior'
-    | '/decisions'
     | '/hub'
-    | '/insights'
-    | '/learning'
     | '/milestones'
-    | '/portfolio'
-    | '/reviews'
-    | '/spending'
     | '/'
   id:
     | '__root__'
@@ -179,14 +113,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/allocation'
     | '/_authenticated/behavior'
-    | '/_authenticated/decisions'
     | '/_authenticated/hub'
-    | '/_authenticated/insights'
-    | '/_authenticated/learning'
     | '/_authenticated/milestones'
-    | '/_authenticated/portfolio'
-    | '/_authenticated/reviews'
-    | '/_authenticated/spending'
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
@@ -226,27 +154,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/spending': {
-      id: '/_authenticated/spending'
-      path: '/spending'
-      fullPath: '/spending'
-      preLoaderRoute: typeof AuthenticatedSpendingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/reviews': {
-      id: '/_authenticated/reviews'
-      path: '/reviews'
-      fullPath: '/reviews'
-      preLoaderRoute: typeof AuthenticatedReviewsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/portfolio': {
-      id: '/_authenticated/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof AuthenticatedPortfolioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/milestones': {
       id: '/_authenticated/milestones'
       path: '/milestones'
@@ -254,32 +161,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMilestonesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/learning': {
-      id: '/_authenticated/learning'
-      path: '/learning'
-      fullPath: '/learning'
-      preLoaderRoute: typeof AuthenticatedLearningRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/insights': {
-      id: '/_authenticated/insights'
-      path: '/insights'
-      fullPath: '/insights'
-      preLoaderRoute: typeof AuthenticatedInsightsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/hub': {
       id: '/_authenticated/hub'
       path: '/hub'
       fullPath: '/hub'
       preLoaderRoute: typeof AuthenticatedHubRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/decisions': {
-      id: '/_authenticated/decisions'
-      path: '/decisions'
-      fullPath: '/decisions'
-      preLoaderRoute: typeof AuthenticatedDecisionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/behavior': {
@@ -302,28 +188,16 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAllocationRoute: typeof AuthenticatedAllocationRoute
   AuthenticatedBehaviorRoute: typeof AuthenticatedBehaviorRoute
-  AuthenticatedDecisionsRoute: typeof AuthenticatedDecisionsRoute
   AuthenticatedHubRoute: typeof AuthenticatedHubRoute
-  AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
-  AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
   AuthenticatedMilestonesRoute: typeof AuthenticatedMilestonesRoute
-  AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
-  AuthenticatedReviewsRoute: typeof AuthenticatedReviewsRoute
-  AuthenticatedSpendingRoute: typeof AuthenticatedSpendingRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAllocationRoute: AuthenticatedAllocationRoute,
   AuthenticatedBehaviorRoute: AuthenticatedBehaviorRoute,
-  AuthenticatedDecisionsRoute: AuthenticatedDecisionsRoute,
   AuthenticatedHubRoute: AuthenticatedHubRoute,
-  AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
-  AuthenticatedLearningRoute: AuthenticatedLearningRoute,
   AuthenticatedMilestonesRoute: AuthenticatedMilestonesRoute,
-  AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
-  AuthenticatedReviewsRoute: AuthenticatedReviewsRoute,
-  AuthenticatedSpendingRoute: AuthenticatedSpendingRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 
