@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -31,12 +31,11 @@ const ORDER: AllocationCategory[] = ["emergency", "usd", "investments", "gold", 
 function AllocationPage() {
   const { state, dispatch, derived } = useWealth();
   const [surplus, setSurplus] = useState<number>(derived.liveSurplus);
-  // Keep surplus reactive to live expenses/income until the user overrides.
   const [touched, setTouched] = useState(false);
-  if (!touched && surplus !== derived.liveSurplus) {
-    // Sync when live surplus changes and user hasn't manually edited.
-    setSurplus(derived.liveSurplus);
-  }
+  // Keep surplus reactive to live expenses/income until the user overrides.
+  useEffect(() => {
+    if (!touched) setSurplus(derived.liveSurplus);
+  }, [derived.liveSurplus, touched]);
   const splits = state.allocationRules.splits;
   const sum = ORDER.reduce((s, k) => s + splits[k], 0);
   const balanced = Math.round(sum) === 100;
