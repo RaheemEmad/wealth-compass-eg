@@ -11,6 +11,7 @@ import {
 } from "@/context/wealth-context";
 import { formatEGP, formatPct } from "@/lib/format";
 import { computeHealthScore } from "@/lib/health-score";
+import { currentMonthKey, lastNMonthKeys, totalsByMonth } from "@/lib/expenses";
 
 export const Route = createFileRoute("/_authenticated/")({
   component: Dashboard,
@@ -28,7 +29,14 @@ function Dashboard() {
   const { state, derived } = useWealth();
   const health = computeHealthScore(state, derived);
 
-  const surplus = Math.max(derived.monthlySurplus, 0);
+  const months = lastNMonthKeys(2);
+  const totals = totalsByMonth(state.expenses, months);
+  const currentMonthSpend = totals[currentMonthKey()] ?? 0;
+  const prevMonthSpend = totals[months[0]] ?? 0;
+  const spendDelta = currentMonthSpend - prevMonthSpend;
+  const liveSurplus = state.profile.monthlyIncome - currentMonthSpend;
+
+  const surplus = Math.max(liveSurplus, 0);
   const splits = state.allocationRules.splits;
   const allocationData = (Object.keys(splits) as AllocationCategory[])
     .filter((k) => splits[k] > 0)
@@ -60,8 +68,13 @@ function Dashboard() {
         />
         <StatTile
           label="Monthly Expenses"
-          value={formatEGP(state.profile.monthlyExpenses)}
-          hint={`Surplus ${formatEGP(derived.monthlySurplus)}`}
+          value={formatEGP(currentMonthSpend)}
+          hint={
+            prevMonthSpend > 0
+              ? `${spendDelta >= 0 ? "+" : ""}${formatEGP(spendDelta)} vs last month`
+              : `Surplus ${formatEGP(liveSurplus)}`
+          }
+          tone={spendDelta > 0 && prevMonthSpend > 0 ? "loss" : spendDelta < 0 ? "gain" : "default"}
           icon={<Activity className="h-4 w-4" />}
         />
         <StatTile
