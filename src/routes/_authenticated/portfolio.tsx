@@ -45,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/portfolio")({
 
 const TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
 
-function PortfolioPage() {
+export function PortfolioPage() {
   const { state, dispatch, derived, marketRates, refreshMarket, refreshing } = useWealth();
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState<HoldingType>("egyptian_stock");

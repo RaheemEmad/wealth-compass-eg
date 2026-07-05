@@ -60,7 +60,7 @@ function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function SpendingPage() {
+export function SpendingPage() {
   const { state, dispatch } = useWealth();
   const { expenses } = state;
 
