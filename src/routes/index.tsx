@@ -131,6 +131,7 @@ function Dashboard() {
                   innerRadius={55}
                   outerRadius={85}
                   strokeWidth={0}
+                  isAnimationActive={false}
                 >
                   {allocationData.map((d) => (
                     <Cell key={d.key} fill={CHART_COLORS[d.key]} />
