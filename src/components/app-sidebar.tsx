@@ -2,16 +2,11 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   PieChart,
-  Wallet,
-  ClipboardCheck,
-  BookOpen,
-  CalendarCheck,
   Trophy,
   Coins,
   LogOut,
-  Receipt,
-  Sparkles,
   Brain,
+  Compass,
 } from "lucide-react";
 
 import {
@@ -31,15 +26,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 const items = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Financial Hub", url: "/hub", icon: Compass },
   { title: "Allocation", url: "/allocation", icon: PieChart },
-  { title: "Portfolio", url: "/portfolio", icon: Wallet },
-  { title: "Spending", url: "/spending", icon: Receipt },
-  { title: "Decisions", url: "/decisions", icon: ClipboardCheck },
-  { title: "Learning", url: "/learning", icon: BookOpen },
-  { title: "Reviews", url: "/reviews", icon: CalendarCheck },
   { title: "Milestones", url: "/milestones", icon: Trophy },
   { title: "Behaviour", url: "/behavior", icon: Brain },
-  { title: "Insights", url: "/insights", icon: Sparkles },
 ];
 
 export function AppSidebar() {
