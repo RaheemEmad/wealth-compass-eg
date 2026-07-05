@@ -119,12 +119,12 @@ function PortfolioPage() {
                   formatter={(v: number) => `${v}%`}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="target" name="Target %" fill="var(--muted-foreground)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="actual" name="Actual %" fill="var(--gold)" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="target" name="Target %" fill="oklch(0.55 0.02 260)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="actual" name="Actual %" fill="oklch(0.82 0.15 82)" radius={[4, 4, 0, 0]}>
                   {chartData.map((d, i) => (
                     <Cell
                       key={i}
-                      fill={d.actual > d.target * 1.2 ? "var(--loss)" : "var(--gold)"}
+                      fill={d.actual > d.target * 1.2 ? "oklch(0.66 0.22 22)" : "oklch(0.82 0.15 82)"}
                     />
                   ))}
                 </Bar>
