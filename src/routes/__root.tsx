@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "A rules-based finance tracker: emergency fund, monthly allocation, portfolio health, and buy/sell checklists for EGP-based investors diversifying into USD and gold.",
       },
-      { property: "og:title", content: "Wealth Playbook" },
+      { property: "og:title", content: "Wealth Playbook — Disciplined Investing for EGP + USD + Gold" },
       {
         property: "og:description",
         content:
@@ -92,6 +92,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Wealth Playbook — Disciplined Investing for EGP + USD + Gold" },
+      { name: "description", content: "A rules-based finance tracker: emergency fund, monthly allocation, portfolio health, and buy/sell checklists for EGP-based investors diversifying into USD and gold." },
+      { property: "og:description", content: "A rules-based finance tracker: emergency fund, monthly allocation, portfolio health, and buy/sell checklists for EGP-based investors diversifying into USD and gold." },
+      { name: "twitter:description", content: "A rules-based finance tracker: emergency fund, monthly allocation, portfolio health, and buy/sell checklists for EGP-based investors diversifying into USD and gold." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/6d42b53c-5e8b-4d5b-8f8e-afa1ed6dea2e" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/6d42b53c-5e8b-4d5b-8f8e-afa1ed6dea2e" },
     ],
     links: [
       {
