@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ShieldCheck, TrendingUp, Wallet, Activity } from "l
 
 import { PageHeader } from "@/components/page-header";
 import { StatTile } from "@/components/stat-tile";
+import { InsightsPanel } from "@/components/insights-panel";
 import {
   ALLOCATION_CATEGORY_LABEL,
   useWealth,
@@ -252,6 +253,13 @@ function Dashboard() {
             fundamentals break, when you need the cash for a real goal, or to rebalance."
           </p>
         </div>
+      </div>
+
+      <div className="px-6 py-6 md:px-8">
+        <InsightsPanel
+          limit={3}
+          description="Top signals from your playbook rules. Full list in Insights."
+        />
       </div>
     </div>
   );
