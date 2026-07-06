@@ -515,7 +515,6 @@ function NetWorthChart() {
   );
 }
 
-function HoldingsTable() {
 function SavingsFlowChart() {
   const { state } = useWealth();
   const months = useMemo(() => lastNMonthKeys(6), []);
