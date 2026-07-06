@@ -95,6 +95,14 @@ export interface ExpenseEntry {
   amount: number;
 }
 
+export interface IncomeEntry {
+  id: string;
+  date: string;
+  category: string;
+  amount: number;
+  note?: string;
+}
+
 export interface WealthState {
   profile: Profile;
   allocationRules: AllocationRule;
@@ -105,6 +113,7 @@ export interface WealthState {
   reviews: ReviewEntry[];
   netWorthHistory: NetWorthPoint[];
   expenses: ExpenseEntry[];
+  incomeEntries: IncomeEntry[];
 }
 
 type Action =
@@ -122,7 +131,9 @@ type Action =
   | { type: "setLearningNotes"; id: string; notes: string }
   | { type: "addReview"; entry: ReviewEntry }
   | { type: "addExpense"; entry: ExpenseEntry }
-  | { type: "removeExpense"; id: string };
+  | { type: "removeExpense"; id: string }
+  | { type: "addIncome"; entry: IncomeEntry }
+  | { type: "removeIncome"; id: string };
 
 const PHASE_1_SPLITS: Record<AllocationCategory, number> = {
   emergency: 60,
@@ -159,6 +170,7 @@ const EMPTY_STATE: WealthState = {
   reviews: [],
   netWorthHistory: [],
   expenses: [],
+  incomeEntries: [],
 };
 
 function reducer(state: WealthState, action: Action): WealthState {
@@ -219,6 +231,10 @@ function reducer(state: WealthState, action: Action): WealthState {
       return { ...state, expenses: [action.entry, ...state.expenses] };
     case "removeExpense":
       return { ...state, expenses: state.expenses.filter((e) => e.id !== action.id) };
+    case "addIncome":
+      return { ...state, incomeEntries: [action.entry, ...state.incomeEntries] };
+    case "removeIncome":
+      return { ...state, incomeEntries: state.incomeEntries.filter((e) => e.id !== action.id) };
     default:
       return state;
   }
@@ -266,7 +282,7 @@ export function WealthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         return;
       }
-      const [profileRes, rulesRes, logRes, holdingsRes, decisionsRes, learningRes, reviewsRes, nwRes, expensesRes] =
+      const [profileRes, rulesRes, logRes, holdingsRes, decisionsRes, learningRes, reviewsRes, nwRes, expensesRes, incomeRes] =
         await Promise.all([
           supabase.from("profile").select("*").eq("user_id", uid).maybeSingle(),
           supabase.from("allocation_rules").select("*").eq("user_id", uid).maybeSingle(),
@@ -277,6 +293,7 @@ export function WealthProvider({ children }: { children: ReactNode }) {
           supabase.from("reviews").select("*").eq("user_id", uid).order("date", { ascending: false }),
           supabase.from("net_worth_history").select("*").eq("user_id", uid).order("date", { ascending: true }),
           supabase.from("expenses").select("*").eq("user_id", uid).order("date", { ascending: false }),
+          (supabase as any).from("income_entries").select("*").eq("user_id", uid).order("date", { ascending: false }),
         ]);
       if (cancelled) return;
 
@@ -353,6 +370,13 @@ export function WealthProvider({ children }: { children: ReactNode }) {
             date: r.date,
             category: r.category,
             amount: Number(r.amount) || 0,
+          })),
+          incomeEntries: ((incomeRes as any)?.data ?? []).map((r: any) => ({
+            id: r.id,
+            date: r.date,
+            category: r.category,
+            amount: Number(r.amount) || 0,
+            note: r.note ?? undefined,
           })),
         },
       });
@@ -577,6 +601,20 @@ async function persist(
       }
       case "removeExpense": {
         await supabase.from("expenses").delete().eq("id", action.id);
+        return;
+      }
+      case "addIncome": {
+        await (supabase as any).from("income_entries").insert({
+          user_id: uid,
+          date: action.entry.date,
+          category: action.entry.category,
+          amount: action.entry.amount,
+          note: action.entry.note ?? null,
+        });
+        return;
+      }
+      case "removeIncome": {
+        await (supabase as any).from("income_entries").delete().eq("id", action.id);
         return;
       }
     }
