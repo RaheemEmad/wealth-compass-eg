@@ -472,10 +472,6 @@ function SpendingChart() {
 }
 
 function NetWorthChart() {
-  return _NetWorthChartInner();
-}
-
-function _NetWorthChartInner() {
   const { state } = useWealth();
   const chart = state.netWorthHistory.map((p) => ({
     date: formatDate(p.date).replace(/,.*$/, ""),
