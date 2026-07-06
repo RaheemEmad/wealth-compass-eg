@@ -268,6 +268,15 @@ function HubPage() {
         </Card>
       </div>
 
+      <div className="px-6 pt-4 md:px-8">
+        <Card
+          title="Savings vs Spending"
+          caption="Monthly income, tracked spend, and what's left to save."
+        >
+          <SavingsFlowChart />
+        </Card>
+      </div>
+
       {/* MILESTONES — live progress from real balances */}
       <SectionHeader title="Milestones" caption="Live progress, no manual updates." />
       <div className="px-6 md:px-8">
