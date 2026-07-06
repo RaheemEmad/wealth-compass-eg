@@ -77,6 +77,7 @@ export const Route = createFileRoute("/_authenticated/hub")({
 });
 
 const TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
+const DEFAULT_INCOME_CATEGORIES = ["salary", "bonus", "freelance", "dividends", "other"] as const;
 const ALLOC_TYPES: HoldingType[] = ["egyptian_stock", "mutual_fund", "gold", "usd", "cash"];
 const ALLOC_ORDER: AllocationCategory[] = [
   "emergency",
