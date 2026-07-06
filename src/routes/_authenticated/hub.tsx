@@ -261,9 +261,15 @@ function HubPage() {
       </div>
 
       <div className="grid gap-4 px-6 pt-4 md:grid-cols-2 md:px-8">
+        <Card title="Income log" caption="Salary, bonus, freelance — dated & categorised">
+          <IncomePanel />
+        </Card>
         <Card title="Expenses" caption="Recent entries · add below">
           <ExpensesPanel />
         </Card>
+      </div>
+
+      <div className="px-6 pt-4 md:px-8">
         <Card title="Net worth · trend">
           <NetWorthChart />
         </Card>
