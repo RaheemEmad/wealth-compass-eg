@@ -516,6 +516,54 @@ function NetWorthChart() {
 }
 
 function HoldingsTable() {
+function SavingsFlowChart() {
+  const { state } = useWealth();
+  const months = useMemo(() => lastNMonthKeys(6), []);
+  const totals = useMemo(() => totalsByMonth(state.expenses, months), [state.expenses, months]);
+  const income = state.profile.monthlyIncome || 0;
+  const data = months.map((m) => {
+    const spend = Math.round(totals[m] ?? 0);
+    const savings = Math.max(income - spend, 0);
+    const label = new Date(m + "-01").toLocaleString("en", { month: "short" });
+    return { label, income, spend, savings };
+  });
+  if (income === 0 && data.every((d) => d.spend === 0)) {
+    return (
+      <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">
+        Set your income and log some expenses to see the flow.
+      </div>
+    );
+  }
+  return (
+    <div className="h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <XAxis dataKey="label" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
+          <YAxis
+            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v))}
+          />
+          <Tooltip
+            contentStyle={{
+              background: "var(--popover)",
+              border: "1px solid var(--border)",
+              borderRadius: 8,
+              fontSize: 12,
+            }}
+            formatter={(v: number) => formatEGP(v)}
+          />
+          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Bar dataKey="spend" name="Spending" fill="oklch(0.65 0.18 25)" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="savings" name="Savings" fill="oklch(0.72 0.16 155)" radius={[3, 3, 0, 0]} />
+          <Line type="monotone" dataKey="income" name="Income" stroke="oklch(0.82 0.15 82)" strokeWidth={2} dot={{ r: 3 }} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function HoldingsTable() {
   const { state, dispatch, derived } = useWealth();
   const [name, setName] = useState("");
   const [type, setType] = useState<HoldingType>("egyptian_stock");
