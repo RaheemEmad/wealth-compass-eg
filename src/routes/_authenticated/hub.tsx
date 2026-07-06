@@ -526,17 +526,22 @@ function SavingsFlowChart() {
   const { state } = useWealth();
   const months = useMemo(() => lastNMonthKeys(6), []);
   const totals = useMemo(() => totalsByMonth(state.expenses, months), [state.expenses, months]);
-  const income = state.profile.monthlyIncome || 0;
+  const incomeTotals = useMemo(
+    () => totalsByMonth(state.incomeEntries as any, months),
+    [state.incomeEntries, months],
+  );
+  const fallbackIncome = state.profile.monthlyIncome || 0;
   const data = months.map((m) => {
     const spend = Math.round(totals[m] ?? 0);
+    const income = Math.round(incomeTotals[m] || fallbackIncome);
     const savings = Math.max(income - spend, 0);
     const label = new Date(m + "-01").toLocaleString("en", { month: "short" });
     return { label, income, spend, savings };
   });
-  if (income === 0 && data.every((d) => d.spend === 0)) {
+  if (data.every((d) => d.income === 0 && d.spend === 0)) {
     return (
       <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">
-        Set your income and log some expenses to see the flow.
+        Log income and expenses below to see the flow.
       </div>
     );
   }
@@ -565,6 +570,113 @@ function SavingsFlowChart() {
           <Line type="monotone" dataKey="income" name="Income" stroke="oklch(0.82 0.15 82)" strokeWidth={2} dot={{ r: 3 }} />
         </BarChart>
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+function IncomePanel() {
+  const { state, dispatch } = useWealth();
+  const cats = useMemo(() => {
+    const set = new Set<string>([...DEFAULT_INCOME_CATEGORIES]);
+    for (const e of state.incomeEntries) set.add(e.category);
+    return [...set];
+  }, [state.incomeEntries]);
+  const [cat, setCat] = useState<string>(cats[0] ?? "salary");
+  const [custom, setCustom] = useState("");
+  const [amount, setAmount] = useState<number>(0);
+  const [date, setDate] = useState<string>(todayIso());
+
+  function add() {
+    const finalCat = (custom.trim() || cat).toLowerCase();
+    if (!finalCat || amount <= 0) return;
+    dispatch({
+      type: "addIncome",
+      entry: {
+        id: `i-${Date.now()}`,
+        date: new Date(date).toISOString(),
+        category: finalCat,
+        amount,
+      },
+    });
+    setAmount(0);
+    setCustom("");
+    setDate(todayIso());
+  }
+
+  const recent = state.incomeEntries.slice(0, 6);
+
+  return (
+    <div>
+      <ul className="space-y-1.5">
+        {recent.length === 0 && (
+          <li className="rounded-lg border border-dashed border-border/50 p-3 text-center text-xs text-muted-foreground">
+            No income logged yet.
+          </li>
+        )}
+        {recent.map((e) => (
+          <li
+            key={e.id}
+            className="flex items-center justify-between rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm"
+          >
+            <div className="flex items-center gap-2">
+              <span className="capitalize">{e.category}</span>
+              <span className="text-xs text-muted-foreground">{formatDate(e.date)}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="tabular text-[color:var(--gain)]">+{formatEGP(e.amount)}</span>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-6 w-6"
+                onClick={() => dispatch({ type: "removeIncome", id: e.id })}
+              >
+                <Trash2 className="h-3 w-3" />
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {state.incomeEntries.length > recent.length && (
+        <div className="mt-2 text-right text-[11px] text-muted-foreground">
+          {state.incomeEntries.length - recent.length} older entries
+        </div>
+      )}
+      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border/40 pt-3">
+        <Select value={cat} onValueChange={setCat}>
+          <SelectTrigger className="h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {cats.map((c) => (
+              <SelectItem key={c} value={c}>
+                {c}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Input
+          className="h-9"
+          placeholder="or new source"
+          value={custom}
+          onChange={(e) => setCustom(e.target.value)}
+        />
+        <Input
+          className="h-9 tabular"
+          type="number"
+          placeholder="Amount"
+          value={amount || ""}
+          onChange={(e) => setAmount(Number(e.target.value) || 0)}
+        />
+        <Input
+          className="h-9"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <Button onClick={add} size="sm" className="col-span-2">
+          <Plus className="mr-1 h-4 w-4" /> Log income
+        </Button>
+      </div>
     </div>
   );
 }
