@@ -117,6 +117,22 @@ npm run lint
 npm run format
 ```
 
+## 🚀 Production deployment
+
+This full-stack app uses TanStack Start server functions and deploys to Cloudflare Workers; GitHub Pages cannot run those server functions.
+
+The `Deploy to Cloudflare Workers` GitHub Actions workflow deploys on pushes to `main` or when manually triggered. Add these repository Actions secrets before running it:
+
+- `CLOUDFLARE_API_TOKEN` — a Cloudflare API token with permission to deploy Workers
+- `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account ID
+
+After the first deployment, configure these Worker runtime variables in Cloudflare's dashboard under **Workers & Pages → Settings → Variables and Secrets**:
+
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+The browser-side `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` values are read at build time from the environment. Never expose a Supabase service-role key through a `VITE_` variable or client-side code.
+
 ---
 
 ## 📁 Project Structure
